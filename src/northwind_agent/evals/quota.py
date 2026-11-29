@@ -34,6 +34,10 @@ class Preflight:
     problems: tuple[str, ...]
 
 
+class QuotaExceeded(RuntimeError):
+    """One more request would pass a recorded daily limit."""
+
+
 class NoMeasurements(ValueError):
     """A projection was requested without measured averages."""
 
@@ -129,3 +133,16 @@ class QuotaTracker:
             minimum_wall_seconds=projected_requests * interval,
             problems=tuple(problems),
         )
+
+    def check_call(self, provider: str, model: str, day: str) -> None:
+        """Raise QuotaExceeded when one more request would pass a recorded daily limit.
+
+        This guards the hard daily limits only; the smaller per-run budgets are checked by
+        preflight before a run starts.
+        """
+        limits = self._limits(provider, model)
+        used = self.used(provider, model, day)
+        if used.requests + 1 > limits.rpd:
+            raise QuotaExceeded(f"daily request limit reached for {provider} / {model}")
+        if limits.tpd is not None and used.tokens >= limits.tpd:
+            raise QuotaExceeded(f"daily token limit reached for {provider} / {model}")

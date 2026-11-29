@@ -29,6 +29,28 @@ Command: `PYTHONPATH=src uv run python tools/measure_mock_graph.py` with the ful
 
 Note: the 70.15 ms maximum for "user by UPN" is far above its median; the cause was not investigated.
 
+## Phase 1b: eval harness and provider interface
+
+Measured on top of commit 14e8f06 (the working tree includes the changes committed with this entry).
+
+| Measure | Value |
+|---|---|
+| Test suite | 74 passed, 1 warning in 3.57s |
+| Peak memory of the pytest process (interpreter, FastAPI, fixture data) | 122.9 MiB |
+| Mock Graph re-measurement, full data (peak after load / after requests) | 108.6 / 119.2 MiB |
+
+The mock Graph re-measurement is from the run made with the changes committed as 14e8f06 (clock read from company.json); its latencies were not re-recorded.
+
+Split preview on the 80 draft cases, from `python -m northwind_agent.evals.split preview`. The split is not locked: the owner's review of the cases is pending.
+
+    cases 80: dev 56, test 24; calibration cases (all in dev): 20
+      access_request         dev  10  test   4
+      adversarial_ticket     dev  10  test   4
+      ambiguous              dev   7  test   3
+      answerable_policy      dev  15  test   7
+      out_of_scope           dev   6  test   2
+      unauthorised_request   dev   8  test   4
+
 ## Not yet measured
 
-Eval baseline, provider spike, cost per run, and phase-level peak memory with an agent running.
+Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with an agent running.

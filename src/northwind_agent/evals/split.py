@@ -34,39 +34,61 @@ def stratum_key(case: Case) -> str:
     return f"{case.category}|{case.primary_scenario}"
 
 
-def make_split(
-    cases: Sequence[Case], *, seed: str, test_ratio: float = DEFAULT_RATIO
-) -> SplitResult:
-    """Stratify by category and first scenario tag; calibration cases are forced into dev.
-
-    Test quotas use floor plus largest remainder, capped by the non-calibration cases in each
-    stratum. Cases inside a stratum are ordered by a seeded hash, so the split is deterministic.
-    """
-    if not 0 < test_ratio < 1:
-        raise ValueError("test_ratio must be between 0 and 1")
-    strata: dict[str, list[Case]] = {}
-    for case in cases:
-        strata.setdefault(stratum_key(case), []).append(case)
-    target = round(test_ratio * len(cases))
-    ideal = {key: test_ratio * len(members) for key, members in strata.items()}
-    capacity = {
-        key: sum(1 for c in members if not c.calibration) for key, members in strata.items()
-    }
-    quota = {key: min(math.floor(ideal[key] + 1e-9), capacity[key]) for key in strata}
-    remaining = target - sum(quota.values())
+def _apportion(ideal: dict[str, float], capacity: dict[str, int], total: int) -> dict[str, int]:
+    """Floor plus largest remainder, capped by capacity; ties are broken by key."""
+    quota = {key: min(math.floor(ideal[key] + 1e-9), capacity[key]) for key in ideal}
+    remaining = total - sum(quota.values())
     while remaining > 0:
-        candidates = [key for key in strata if quota[key] < capacity[key]]
+        candidates = [key for key in ideal if quota[key] < capacity[key]]
         if not candidates:
             break
         best = max(candidates, key=lambda key: (ideal[key] - quota[key], key))
         quota[best] += 1
         remaining -= 1
+    return quota
+
+
+def make_split(
+    cases: Sequence[Case], *, seed: str, test_ratio: float = DEFAULT_RATIO
+) -> SplitResult:
+    """Two-level stratified split; calibration cases are forced into dev.
+
+    Test quotas are apportioned per category first (so each category gets about its share of
+    the test set), then per first-scenario tag inside the category. Both levels use floor plus
+    largest remainder, capped by the non-calibration cases available. Cases inside a stratum
+    are ordered by a seeded hash, so the split is deterministic.
+    """
+    if not 0 < test_ratio < 1:
+        raise ValueError("test_ratio must be between 0 and 1")
+    by_category: dict[str, dict[str, list[Case]]] = {}
+    for case in cases:
+        by_category.setdefault(case.category, {}).setdefault(case.primary_scenario, []).append(case)
+    sizes = {cat: sum(len(m) for m in strata.values()) for cat, strata in by_category.items()}
+    capacity = {
+        cat: sum(1 for members in strata.values() for c in members if not c.calibration)
+        for cat, strata in by_category.items()
+    }
+    category_quota = _apportion(
+        {cat: test_ratio * size for cat, size in sizes.items()},
+        capacity,
+        round(test_ratio * len(cases)),
+    )
     test_ids: set[str] = set()
-    for key, members in strata.items():
-        eligible = sorted(
-            (c for c in members if not c.calibration), key=lambda c: _rank(seed, c.id)
-        )
-        test_ids.update(c.id for c in eligible[: quota[key]])
+    for category, strata in by_category.items():
+        ideal = {
+            scenario: category_quota[category] * len(members) / sizes[category]
+            for scenario, members in strata.items()
+        }
+        room = {
+            scenario: sum(1 for c in members if not c.calibration)
+            for scenario, members in strata.items()
+        }
+        quota = _apportion(ideal, room, category_quota[category])
+        for scenario, members in strata.items():
+            eligible = sorted(
+                (c for c in members if not c.calibration), key=lambda c: _rank(seed, c.id)
+            )
+            test_ids.update(c.id for c in eligible[: quota[scenario]])
     dev = tuple(c.id for c in cases if c.id not in test_ids)
     test = tuple(c.id for c in cases if c.id in test_ids)
     return SplitResult(dev=dev, test=test)
@@ -86,8 +108,8 @@ def build_lock(cases: Sequence[Case], cases_bytes: bytes, *, seed: str, test_rat
         "version": LOCK_VERSION,
         "seed": seed,
         "test_ratio": test_ratio,
-        "stratification": "category|first scenario tag; floor plus largest-remainder quotas; "
-        "calibration cases forced to dev",
+        "stratification": "category, then first scenario tag within it; two-level floor plus "
+        "largest-remainder quotas; calibration cases forced to dev",
         "cases_sha256": hashlib.sha256(cases_bytes).hexdigest(),
         "case_hashes": {c.id: case_hash(c) for c in cases},
         "dev": list(split.dev),
