@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Synthetic IT and HR service desk agent: a portfolio project covering agent design, evaluation, guardrails and observability."
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.0",
+]
 
 [dependency-groups]
 dev = [
@@ -12,6 +14,7 @@ dev = [
     "ruff",
     "mypy",
     "pre-commit",
+    "httpx>=0.29.0",
 ]
 
 [tool.uv]
