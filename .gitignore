@@ -12,3 +12,5 @@ __pycache__/
 # local runs and caches
 runs/
 *.sqlite
+
+.quota/
