@@ -51,6 +51,29 @@ Split preview on the 80 draft cases, from `python -m northwind_agent.evals.split
       out_of_scope           dev   6  test   2
       unauthorised_request   dev   8  test   4
 
+## Phase 2 (in progress): policy search, tool layer and agent loop
+
+Measured on top of commit 012519e (the working tree includes the changes committed with this entry). No model was called: the agent loop is tested against the scripted provider only.
+
+| Measure | Value |
+|---|---|
+| Test suite | 104 passed, 1 warning in 4.40s |
+| Peak memory of the pytest process | 125.6 MiB |
+| Policy index: documents / sections | 13 / 126 |
+| Policy index load and build time | 0.003 s |
+| Peak memory of the policy-index measurement process | 26.2 MiB |
+
+Search latency, top 5, 50 repeats per query (queries are generic, not taken from the eval cases):
+
+| Query | Median ms | Max ms |
+|---|---|---|
+| restricted group approval | 0.104 | 0.307 |
+| external sharing with a partner | 0.053 | 0.099 |
+| device compliance grace period | 0.071 | 0.158 |
+| leave entitlement | 0.037 | 0.131 |
+| expense limits for hotels | 0.043 | 0.094 |
+| conditional access lockout | 0.08 | 0.136 |
+
 ## Not yet measured
 
-Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with an agent running.
+Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.
