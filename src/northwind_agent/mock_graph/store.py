@@ -82,9 +82,9 @@ def _read_jsonl(path: Path) -> list[Json]:
 
 
 def _find_clock(company: Json) -> tuple[str, bool]:
-    for key, value in company.items():
-        if "clock" in key.lower() and isinstance(value, str):
-            return value, True
+    now = company.get("now")
+    if isinstance(now, str):
+        return now, True
     return DEFAULT_CLOCK, False
 
 

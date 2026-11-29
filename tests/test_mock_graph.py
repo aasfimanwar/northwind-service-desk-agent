@@ -239,3 +239,8 @@ def test_dynamic_location_groups_contain_everyone_matching_the_rule() -> None:
         assert expected <= set(full.members_of(group)), rule
         checked += 1
     assert checked > 0
+
+
+def test_clock_comes_from_company_json(store: Store) -> None:
+    assert store.clock_from_company
+    assert store.company["now"] == "2026-12-01T09:00:00Z"
