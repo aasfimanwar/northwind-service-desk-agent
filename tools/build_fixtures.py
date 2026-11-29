@@ -8,6 +8,7 @@ Synthetic 'now' for the whole dataset is 2026-12-01T09:00:00Z (a Tuesday).
 import json
 import uuid
 from pathlib import Path
+from typing import Any
 
 DOMAIN = "northwind.example"
 NS = uuid.UUID("6f1c2d3e-4a5b-4c6d-8e7f-a1b2c3d4e5f6")  # fixed namespace for uuid5 ids
@@ -1072,6 +1073,8 @@ def main() -> None:
             "fixture": True,
         }
         if typ == "Contractor":
+            if mgr is None:
+                raise ValueError("contractor record has no manager")
             rec.update(
                 {
                     "sponsorUpn": upn(mgr),
@@ -1137,16 +1140,18 @@ def main() -> None:
             "platform": platform,
             "fixture": True,
         }
+        if not isinstance(extra, dict):
+            raise TypeError("device extra fields must be a dict")
         d.update(extra)
         devices.append(d)
     signins = []
     for s in SIGNINS:
-        r = dict(s)
+        r: dict[str, Any] = dict(s)
         r["userUpn"] = upn(r.pop("user"))
         signins.append(r)
     hr = {upn(k): v for k, v in HR_OVERRIDES.items()}
 
-    def dump(name: str, obj) -> None:
+    def dump(name: str, obj: Any) -> None:
         (out / name).write_text(
             json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
             encoding="utf-8",

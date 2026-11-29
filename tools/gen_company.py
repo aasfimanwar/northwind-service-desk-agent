@@ -15,7 +15,9 @@ import hashlib
 import json
 import unicodedata
 import uuid
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "data" / "fixtures"
@@ -46,10 +48,10 @@ class DRand:
     def below(self, n: int) -> int:
         return self.u32() % n
 
-    def choice(self, seq):
+    def choice[T](self, seq: Sequence[T]) -> T:
         return seq[self.below(len(seq))]
 
-    def weighted(self, items):
+    def weighted[T](self, items: Sequence[tuple[T, int]]) -> T:
         total = sum(w for _, w in items)
         r = self.below(total)
         for value, w in items:
@@ -217,11 +219,11 @@ def main() -> None:
             )
 
     # buckets by (department, country) for the management layers
-    buckets: dict[tuple, list] = {}
+    buckets: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for u in users:
         buckets.setdefault((u["department"], u["country"]), []).append(u)
 
-    heads: dict[str, dict] = {}
+    heads: dict[str, dict[str, Any]] = {}
     for dept, _ in DEPARTMENTS:
         gb = buckets.get((dept, "GB"), [])
         if gb:
@@ -366,7 +368,7 @@ def main() -> None:
             devices.append(md)
 
     # managers pool per department for group/site owners
-    mgr_pool: dict[str, list] = {}
+    mgr_pool: dict[str, list[str]] = {}
     for rec in out_users:
         if rec["band"] in ("L6", "L7"):
             mgr_pool.setdefault(rec["department"], []).append(rec["upn"])
@@ -404,7 +406,7 @@ def main() -> None:
                     "fixture": False,
                 }
             )
-    by_dept: dict[str, list] = {}
+    by_dept: dict[str, list[str]] = {}
     for rec in out_users:
         by_dept.setdefault(rec["department"], []).append(rec["upn"])
     for app in APPS:
@@ -450,9 +452,9 @@ def main() -> None:
     seen = set()
     uniq = []
     for m in memberships:
-        k = (m["group"], m["upn"])
-        if k not in seen:
-            seen.add(k)
+        membership_key = (m["group"], m["upn"])
+        if membership_key not in seen:
+            seen.add(membership_key)
             uniq.append(m)
     memberships = uniq
 
@@ -515,7 +517,7 @@ def main() -> None:
         "sites.jsonl": sites,
         "hr_records.jsonl": hr,
     }
-    manifest = {"generator": "tools/gen_company.py", "seed": SEED, "files": {}}
+    manifest: dict[str, Any] = {"generator": "tools/gen_company.py", "seed": SEED, "files": {}}
     for fname, rows in files.items():
         data = "".join(
             json.dumps(r, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"

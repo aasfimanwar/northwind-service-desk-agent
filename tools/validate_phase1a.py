@@ -12,6 +12,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 errors: list[str] = []
@@ -21,7 +22,7 @@ def err(msg: str) -> None:
     errors.append(msg)
 
 
-def load_jsonl(p: Path):
+def load_jsonl(p: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
@@ -195,9 +196,9 @@ def main() -> int:
             if d["ownerUpn"] not in all_upns:
                 err(f"device {d['deviceName']} owner unknown")
         gnames_all = gnames | {g["displayName"] for g in ggroups}
-        for m in gmem:
-            if m["group"] not in gnames_all or m["upn"] not in all_upns:
-                err(f"bad membership {m}")
+        for mem in gmem:
+            if mem["group"] not in gnames_all or mem["upn"] not in all_upns:
+                err(f"bad membership {mem}")
         for g in ggroups:
             for o in g["owners"]:
                 if o not in all_upns:
