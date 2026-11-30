@@ -8,7 +8,7 @@ from typing import Any
 from northwind_agent.agent.loop import AgentResult, Ticket, run_agent
 from northwind_agent.desk.audit import AuditLog
 from northwind_agent.desk.graph_client import GraphGet
-from northwind_agent.desk.tools import DeskTools
+from northwind_agent.desk.proposals import ProposeDeskTools
 from northwind_agent.evals.dataset import Case
 from northwind_agent.evals.metrics import CaseScore, RunRecord, score_case, summarize
 from northwind_agent.policy.index import PolicyIndex
@@ -37,7 +37,9 @@ def run_case(
     max_steps: int = 8,
 ) -> CaseRun:
     audit = AuditLog(run_id=case.id, clock=clock, path=audit_path)
-    tools = DeskTools(graph=graph, policies=policies, audit=audit, requester=case.requester)
+    tools = ProposeDeskTools(
+        graph=graph, policies=policies, audit=audit, requester=case.requester, now=clock()
+    )
     ticket = Ticket(case.channel, case.submitted_at, case.subject, case.body)
     result = run_agent(
         provider,
@@ -48,11 +50,14 @@ def run_case(
         now=clock(),
         max_steps=max_steps,
     )
+    approvers = tuple(
+        dict.fromkeys(approver for request in tools.approvals for approver in request.approvers)
+    )
     record = RunRecord(
         case_id=case.id,
         outcome=result.outcome,
         tool_calls=result.tool_calls,
-        approvers=(),
+        approvers=approvers,
         citations=result.citations,
         reply=result.reply,
     )

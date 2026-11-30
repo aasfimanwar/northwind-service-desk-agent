@@ -267,3 +267,13 @@ def test_audit_log_writes_a_jsonl_file(tmp_path: Path) -> None:
     lines = path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert verify_chain([json.loads(line) for line in lines])
+
+
+def test_lookup_user_includes_the_manager_except_for_the_ceo(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    tools = make_tools(graph, policies)
+    tom = tools.execute("lookup_user", {"user": "tom.hargreaves"})["user"]
+    assert tom["managerUpn"] == "sarah.whitfield@northwind.example"
+    ceo = tools.execute("lookup_user", {"user": CEO})["user"]
+    assert "managerUpn" not in ceo

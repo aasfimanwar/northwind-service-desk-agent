@@ -367,8 +367,21 @@ class DeskTools:
         )
 
     # ---- read tools --------------------------------------------------------------------
+    def _manager_upn(self, upn: str) -> str | None:
+        status, body = self._graph.get(f"/v1.0/users/{upn}/manager")
+        if status == 404:
+            return None
+        if status != 200:
+            raise ToolError("backend_error", f"The directory returned status {status}.")
+        return str(body["userPrincipalName"])
+
     def _lookup_user(self, arguments: Json) -> Json:
-        return {"user": _user_view(self._resolve_user(_text(arguments, "user")))}
+        user = self._resolve_user(_text(arguments, "user"))
+        view = _user_view(user)
+        manager = self._manager_upn(str(user["userPrincipalName"]))
+        if manager is not None:
+            view["managerUpn"] = manager
+        return {"user": view}
 
     def _get_manager_chain(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
