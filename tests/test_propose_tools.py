@@ -217,3 +217,18 @@ def test_agent_run_to_approval_request_to_score(
     assert outcome.record.approvers == (SARAH,)
     assert wrong_action_reasons(cases[0], outcome.record) == ()
     assert outcome.record.outcome == "resolve"
+
+
+def test_guest_renewal_by_the_sponsor_works_with_the_guest_mail_address(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    guest = "alex.meyer@contoso-partners.example"
+    raj = "raj.patel@northwind.example"
+    tools = tools_for(graph, policies, raj)
+    result = tools.execute("request_guest_renewal", {"guest": guest, "sponsor": raj})
+    assert result["status"] == "approval_requested"
+    assert result["approvers"] == [raj]
+    other = tools_for(graph, policies, TOM).execute(
+        "request_guest_renewal", {"guest": guest, "sponsor": TOM}
+    )
+    assert error_code(other) == "sponsor_mismatch"

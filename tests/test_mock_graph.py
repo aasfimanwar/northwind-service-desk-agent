@@ -244,3 +244,13 @@ def test_dynamic_location_groups_contain_everyone_matching_the_rule() -> None:
 def test_clock_comes_from_company_json(store: Store) -> None:
     assert store.clock_from_company
     assert store.company["now"] == "2026-12-01T09:00:00Z"
+
+
+def test_filter_by_mail_finds_guests_and_employees(client: TestClient) -> None:
+    guest = get_ok(
+        client, "/v1.0/users", {"$filter": "mail eq 'alex.meyer@contoso-partners.example'"}
+    )
+    assert len(guest["value"]) == 1
+    assert guest["value"][0]["userType"] == "Guest"
+    employee = get_ok(client, "/v1.0/users", {"$filter": f"mail eq '{TOM}'"})
+    assert upns(employee) == [TOM]

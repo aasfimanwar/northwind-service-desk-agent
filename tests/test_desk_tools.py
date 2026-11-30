@@ -277,3 +277,14 @@ def test_lookup_user_includes_the_manager_except_for_the_ceo(
     assert tom["managerUpn"] == "sarah.whitfield@northwind.example"
     ceo = tools.execute("lookup_user", {"user": CEO})["user"]
     assert "managerUpn" not in ceo
+
+
+def test_guests_can_be_found_by_mail_and_by_their_directory_upn(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    tools = make_tools(graph, policies)
+    guest = tools.execute("lookup_user", {"user": "alex.meyer@contoso-partners.example"})["user"]
+    assert guest["userType"] == "Guest"
+    assert "#EXT#" in guest["upn"]
+    again = tools.execute("lookup_user", {"user": guest["upn"]})["user"]
+    assert again["upn"] == guest["upn"]

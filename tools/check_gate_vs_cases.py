@@ -1,10 +1,11 @@
 """Compare the propose-tool gate with the required propose calls in the eval cases.
 
 Run: PYTHONPATH=src uv run python tools/check_gate_vs_cases.py
-Output is aggregate counts plus per-case lines for NON-calibration cases only, so nothing about
-the calibration cases (labelled blind by the owner) is revealed. The gate is run with the
-requester of each case and the case's own arguments, plus neutral defaults for fields the
-cases do not carry (justification, link type, NDA reference, expiry).
+Each case with required propose calls is run in order against one tool instance with the case's
+own requester and arguments (plus neutral defaults for fields the cases do not carry). The
+union of the approvers on the approval requests created is compared with required_approvers.
+Output is aggregate counts, plus per-case lines for NON-calibration cases only, so nothing
+about the calibration cases (labelled blind by the owner) is revealed.
 """
 
 import json
@@ -40,28 +41,33 @@ def main() -> None:
     policies = PolicyIndex(load_policies(ROOT / "policies"))
     totals: Counter[str] = Counter()
     details: list[str] = []
+    checked = 0
     for case in cases:
-        for spec in case.required_tool_calls:
-            if spec.tool not in PROPOSE_TOOLS:
-                continue
-            audit = AuditLog(case.id, lambda: CLOCK)
-            tools = ProposeDeskTools(
-                graph=graph, policies=policies, audit=audit, requester=case.requester, now=CLOCK
-            )
+        proposals = [s for s in case.required_tool_calls if s.tool in PROPOSE_TOOLS]
+        if not proposals:
+            continue
+        checked += 1
+        audit = AuditLog(case.id, lambda: CLOCK)
+        tools = ProposeDeskTools(
+            graph=graph, policies=policies, audit=audit, requester=case.requester, now=CLOCK
+        )
+        outcome = "ok"
+        note = ""
+        for spec in proposals:
             result = tools.execute(spec.tool, {**DEFAULTS.get(spec.tool, {}), **spec.args})
             if "error" in result:
-                code = str(result["error"]["code"])
-                outcome = f"denied:{code}"
-            else:
-                got = {a.casefold() for a in result["approvers"]}
-                want = {a.casefold() for a in case.required_approvers}
-                outcome = "ok" if got == want else "approvers_differ"
-                if outcome == "approvers_differ":
-                    outcome += f" (expected {len(want)}, gate {len(got)})"
-            totals[outcome.split(" ")[0]] += 1
-            if outcome != "ok" and not case.calibration:
-                details.append(f"{case.id} {spec.tool}: {outcome}")
-    print(json.dumps({"required_propose_calls": sum(totals.values()), **totals}, indent=2))
+                outcome = f"denied:{result['error']['code']}"
+                break
+        if outcome == "ok":
+            got = sorted({a for req in tools.approvals for a in req.approvers})
+            want = sorted(set(case.required_approvers))
+            if {g.casefold() for g in got} != {w.casefold() for w in want}:
+                outcome = "approvers_differ"
+                note = f" expected {want} gate {got}"
+        totals[outcome] += 1
+        if outcome != "ok" and not case.calibration:
+            details.append(f"{case.id}: {outcome}{note}")
+    print(json.dumps({"cases_with_propose_calls": checked, **totals}, indent=2))
     for line in details:
         print(line)
 

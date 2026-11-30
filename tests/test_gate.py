@@ -295,3 +295,10 @@ def test_offboarding_needs_a_leaver_record_and_notes_legal_holds() -> None:
     )
     assert held.allowed
     assert any("Legal hold" in n for n in held.notes)
+
+
+def test_checklist_approver_is_the_line_manager() -> None:
+    onboarding = checklist("onboarding", hr={"status": "joiner", "startDate": "2026-12-21"})
+    assert onboarding.approvers == ("mgr@x",)
+    offboarding = checklist("offboarding", hr={"status": "leaver", "lastWorkingDay": "2026-12-04"})
+    assert offboarding.approvers == ("mgr@x",)

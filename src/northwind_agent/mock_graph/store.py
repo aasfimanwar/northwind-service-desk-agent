@@ -124,6 +124,9 @@ def load_store(root: Path, *, include_generated: bool = True) -> Store:
     for upn, record in hr_overrides.items():
         hr[upn.casefold()] = {"upn": upn, **record}
 
+    for user in users:
+        user.setdefault("mail", user["upn"])
+
     rule_index: dict[tuple[str, str], list[str]] = {}
     for user in users:
         for prop in _RULE_PROPS:

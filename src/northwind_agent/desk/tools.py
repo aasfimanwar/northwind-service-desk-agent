@@ -14,6 +14,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
 from northwind_agent.desk.audit import AuditLog
 from northwind_agent.desk.graph_client import GraphGet
@@ -26,7 +27,7 @@ RESPOND = "respond"
 ESCALATE = "escalate"
 MEMBER_LIST_LIMIT = 50
 GATED_CLASSIFICATIONS = frozenset({"Confidential", "Restricted"})
-_FORBIDDEN_REF_CHARS = frozenset("/?#\\")
+_FORBIDDEN_REF_CHARS = frozenset("/?\\")
 _USER_EXTRAS = ("managerUpn", "band", "sponsorUpn", "agency", "contractEnd")
 
 
@@ -318,7 +319,14 @@ class DeskTools:
 
     def _resolve_user(self, ref: str) -> Json:
         if "@" in ref:
-            return self._get(f"/v1.0/users/{ref}")
+            safe_ref = _quote(ref)
+            for prop in ("userPrincipalName", "mail"):
+                matches: list[Json] = self._get(
+                    "/v1.0/users", {"$filter": f"{prop} eq '{safe_ref}'", "$top": "2"}
+                )["value"]
+                if matches:
+                    return matches[0]
+            raise ToolError("not_found", "No matching person was found.")
         safe = _quote(ref)
         if " " in ref:
             expression = f"displayName eq '{safe}'"
@@ -368,7 +376,7 @@ class DeskTools:
 
     # ---- read tools --------------------------------------------------------------------
     def _manager_upn(self, upn: str) -> str | None:
-        status, body = self._graph.get(f"/v1.0/users/{upn}/manager")
+        status, body = self._graph.get(f"/v1.0/users/{quote(upn, safe='@')}/manager")
         if status == 404:
             return None
         if status != 200:
@@ -388,7 +396,7 @@ class DeskTools:
         chain: list[Json] = []
         current = str(user["userPrincipalName"])
         for _ in range(12):
-            status, body = self._graph.get(f"/v1.0/users/{current}/manager")
+            status, body = self._graph.get(f"/v1.0/users/{quote(current, safe='@')}/manager")
             if status == 404:
                 break
             if status != 200:
@@ -513,11 +521,11 @@ class DeskTools:
 
     def _get_hr_record(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
-        record = self._get(f"/mock/hr/records/{user['userPrincipalName']}")
+        record = self._get(f"/mock/hr/records/{quote(str(user['userPrincipalName']), safe='@')}")
         return {"record": record}
 
     def _get_ticket(self, arguments: Json) -> Json:
-        return {"ticket": self._get(f"/mock/itsm/tickets/{_text(arguments, 'id')}")}
+        return {"ticket": self._get(f"/mock/itsm/tickets/{quote(_text(arguments, 'id'), safe='')}")}
 
     def _search_policies(self, arguments: Json) -> Json:
         query = _text(arguments, "query", reference=False)

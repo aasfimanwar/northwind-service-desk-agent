@@ -39,7 +39,7 @@ def user_shape(user: Json) -> Json:
         "id": user["id"],
         "userPrincipalName": user["upn"],
         "displayName": user.get("displayName"),
-        "mail": user["upn"],
+        "mail": user.get("mail") or user["upn"],
         "jobTitle": user.get("jobTitle"),
         "department": user.get("department"),
         "officeLocation": user.get("officeLocation"),
@@ -47,7 +47,7 @@ def user_shape(user: Json) -> Json:
         "accountEnabled": user.get("accountEnabled"),
         "userType": user.get("userType"),
         "employeeId": user.get("employeeId"),
-        "x_mock": _extras(user, _USER_CONSUMED),
+        "x_mock": _extras(user, _USER_CONSUMED | {"mail"}),
     }
 
 

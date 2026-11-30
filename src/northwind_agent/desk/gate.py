@@ -473,7 +473,7 @@ def decide_checklist(
                 f"Late request: {lead} working days before the start date; 5 are required "
                 "(POL-ONB-2.1). It is still processed but flagged."
             )
-        return _allow([], ["POL-ONB-1", "POL-ONB-2.1"], notes)
+        return _allow(_line_manager(person), ["POL-ONB-1", "POL-ONB-2.1"], notes)
     last_day = _parse_date(hr.get("lastWorkingDay")) if hr and status == "leaver" else None
     if last_day is None:
         return _deny(
@@ -485,4 +485,8 @@ def decide_checklist(
     notes = []
     if hr is not None and hr.get("legalHold"):
         notes.append("Legal hold: no data may be deleted or released (POL-OFF-5.1).")
-    return _allow([], ["POL-OFF-1", "POL-OFF-2.1"], notes)
+    return _allow(_line_manager(person), ["POL-OFF-1", "POL-OFF-2.1"], notes)
+
+
+def _line_manager(person: Person) -> list[str]:
+    return [person.manager] if person.manager else []

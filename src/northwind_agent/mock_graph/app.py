@@ -32,6 +32,7 @@ SkipParam = Annotated[str | None, Query(alias="$skiptoken")]
 SearchParam = Annotated[str | None, Query(alias="search")]
 
 USER_FIELDS = {
+    "mail": "mail",
     "userPrincipalName": "upn",
     "displayName": "displayName",
     "department": "department",
