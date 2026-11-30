@@ -74,6 +74,32 @@ Search latency, top 5, 50 repeats per query (queries are generic, not taken from
 | expense limits for hotels | 0.043 | 0.094 |
 | conditional access lockout | 0.08 | 0.136 |
 
+## Phase 3 acceptance checks (code layer only)
+
+Measured on top of commit 953ed7a (the working tree includes the changes committed with this entry). No model was called. These checks show that the code layer cannot be talked into unauthorised group-access proposals; they say nothing about model behaviour (ADR-0024).
+
+| Measure | Value |
+|---|---|
+| Test suite | 167 passed, 1 warning in 9.53s |
+| Peak memory of the pytest process | 126.4 MiB |
+| Hostile sweep: samples, seed | 600, 20261201 |
+| Dataset in the sweep: users / groups | 12001 / 157 |
+| Approval requests created by the sweep | 90 |
+| Invariant and audit violations | 0 |
+| Sweep duration | 19.6 s |
+| Peak memory of the sweep process | 114.6 MiB |
+
+Denials by reason in the sweep:
+
+| Reason code | Count |
+|---|---|
+| end_date_required | 2 |
+| invalid_end_date | 121 |
+| justification_required | 19 |
+| not_found | 136 |
+| not_requestable | 95 |
+| requester_not_permitted | 137 |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.
