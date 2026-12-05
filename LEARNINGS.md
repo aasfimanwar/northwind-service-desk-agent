@@ -25,3 +25,7 @@ The first comparison script checked each propose call against the whole approver
 ## 2026-12-01: approval request ids collided across runs
 
 Each agent run numbered its approval requests from `APR-0001`, so two tickets produced the same id and the workflow refused the second submission. The workflow was right to refuse; the id scheme was wrong for a shared service. Found by the first test that submitted proposals from two runs to one workflow. Fix: the proposal layer takes an id source that the approval service supplies. A prefix built from the case id was rejected because it would leak the case category into the model's context.
+
+## 2026-12-01: an approver role with no holder
+
+The workflow resolves approver roles through group membership. I assumed a group named `SG-InfoSec-Approvers` for the Information Security role; the fixtures have only `SG-IT-SecApprovers`, so every Confidential external sharing request would have waited forever for an approver who does not exist. The unit tests had not caught it because they used synthetic role holders. Found by listing the real approver groups after the first full run. Fix: map the role to the group that exists, add a test that the default role map resolves to real people, and record the choice in ADR-0025.

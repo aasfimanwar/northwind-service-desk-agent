@@ -453,3 +453,14 @@ def test_agent_tools_hold_no_object_that_can_write(store: Store, policies: Polic
     assert not any(hasattr(value, "post") for value in vars(tools).values())
     assert hasattr(InProcessWriter, "post")
     assert not hasattr(InProcessGraph, "post")
+
+
+def test_default_role_groups_resolve_to_real_people(store: Store) -> None:
+    resolver = GroupRoleResolver(store)
+    fatima = "fatima.hussain@northwind.example"
+    assert resolver.holds(fatima, "role:it_security_approver")
+    assert resolver.holds(fatima, "role:information_security")
+    assert resolver.holds("noor.ahmed@northwind.example", "role:it_security_approver")
+    assert not resolver.holds(TOM, "role:it_security_approver")
+    assert not resolver.holds(TOM, "role:information_security")
+    assert not resolver.holds(fatima, "role:unknown")

@@ -25,7 +25,7 @@ SUBJECT_KEYS: dict[str, str] = {
 }
 DEFAULT_ROLE_GROUPS: dict[str, str] = {
     "role:it_security_approver": "SG-IT-SecApprovers",
-    "role:information_security": "SG-InfoSec-Approvers",
+    "role:information_security": "SG-IT-SecApprovers",
 }
 
 
