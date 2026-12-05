@@ -302,3 +302,15 @@ def test_checklist_approver_is_the_line_manager() -> None:
     assert onboarding.approvers == ("mgr@x",)
     offboarding = checklist("offboarding", hr={"status": "leaver", "lastWorkingDay": "2026-12-04"})
     assert offboarding.approvers == ("mgr@x",)
+
+
+def test_recorded_delegate_may_submit_and_the_approvals_are_unchanged() -> None:
+    delegate_target = person(delegates=("pa@x",))
+    decision = add(
+        requester="pa@x", person=delegate_target, group=group(classification="Confidential")
+    )
+    assert decision.allowed
+    assert decision.approvers == ("mgr@x", "own@x")
+    assert "POL-ACC-3.2" in decision.citations
+    assert any("recorded delegate" in note for note in decision.notes)
+    assert add(requester="other@x", person=delegate_target).code == "requester_not_permitted"

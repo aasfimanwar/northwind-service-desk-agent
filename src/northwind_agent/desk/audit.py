@@ -10,6 +10,8 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from northwind_agent.desk.redaction import redact_json
+
 Json = dict[str, Any]
 GENESIS = "0" * 64
 
@@ -42,7 +44,7 @@ class AuditLog:
             "run_id": self.run_id,
             "time": self._clock(),
             "event": event,
-            "data": dict(data),
+            "data": redact_json(dict(data)),
         }
         entry: Json = {**body, "prev": self._previous, "hash": _digest(self._previous, body)}
         self._entries.append(entry)

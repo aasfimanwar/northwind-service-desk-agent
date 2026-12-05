@@ -1,0 +1,25 @@
+# CLAIMS
+
+A claim may go on the resume only if it appears under "Claimable" with evidence. Evidence is a commit, a test or a run recorded in RESULTS.md. This file is updated at every phase stop. Numbers are quoted from RESULTS.md, never rounded up.
+
+## Claimable (code layer; no model has been run)
+
+| # | Claim | Evidence |
+|---|---|---|
+| 1 | Built a deterministic synthetic enterprise dataset (12,000 staff, 13 policies with 126 sections) whose generator output is byte-identical on Linux and Windows | `data/MANIFEST.json`, `tools/validate_phase1a.py`, ADR-0011, ADR-0014 |
+| 2 | Built a read-only mock Microsoft Graph server in FastAPI (users, groups, sites, devices, sign-ins, plus non-Graph HR and ticket mocks), labelled as a mock | commits c89cb6e and 14e8f06, `tests/test_mock_graph.py`, RESULTS.md (Phase 1b) |
+| 3 | Built an evaluation harness: stratified split with a lock file, deterministic metrics, seeded bootstrap intervals, record/replay of LLM calls that fails with "re-record required", and a free-tier quota tracker | commit 05f3fea, `tests/test_evals_*.py`, ADR-0020 |
+| 4 | Built a deterministic policy gate and approval-request layer: propose-only tools whose approvers are derived from policy text | commits 19e878a and 953ed7a, `tests/test_gate.py`, ADR-0023 |
+| 5 | Seeded hostile sweeps of the code layer found no invariant violations (numbers in RESULTS.md) | commit 02f9fed and the Phase 3 completion entry in RESULTS.md, ADR-0024 |
+| 6 | Built a hash-chained, redacted audit log, a human-side approval workflow and a separate executor, with a structural test that the agent side cannot reach the write path | `tests/test_workflow_executor.py`, `tests/test_redaction.py`, ADR-0025, ADR-0026 (add the commit id after pushing) |
+
+Scope note for claims 4 to 6: they describe code that decides and records. They say nothing about how a language model behaves.
+
+## Not yet claimable
+
+- "Built with Microsoft Agent Framework": the agent core does not use it yet (ADR-0010 is open).
+- Any task success, wrong-action, escalation, groundedness or citation metric from a model run.
+- Prompt-injection resistance of a model.
+- Cost, latency or throughput per ticket with a model in the loop.
+- Observability, traces, runbook and the final evaluation with confidence intervals (Phases 5 and 6).
+- Anything about Copilot Studio or Foundry (Path A was not taken, ADR-0001).

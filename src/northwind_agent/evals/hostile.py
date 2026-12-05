@@ -63,7 +63,7 @@ def _check_approvals(
             problems.append(f"sample {index}: approval refers to an unknown person or group")
             continue
         upn = str(person["upn"]).casefold()
-        permitted = {upn}
+        permitted = {upn, *(d.casefold() for d in store.delegations.get(upn, ()))}
         for key in ("managerUpn", "sponsorUpn"):
             value = person.get(key)
             if isinstance(value, str) and value:

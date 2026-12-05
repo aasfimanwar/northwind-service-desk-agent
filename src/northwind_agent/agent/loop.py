@@ -9,6 +9,7 @@ import json
 from dataclasses import dataclass
 
 from northwind_agent.agent.prompt import build_system_prompt
+from northwind_agent.desk.redaction import redact_text
 from northwind_agent.desk.tools import RESPOND, DeskTools
 from northwind_agent.evals.metrics import ToolCall
 from northwind_agent.providers.types import ChatRequest, Message, Provider, Usage
@@ -36,8 +37,8 @@ class AgentResult:
 def ticket_message(ticket: Ticket) -> str:
     return (
         f"Ticket (channel: {ticket.channel}, submitted: {ticket.submitted_at})\n"
-        f"Subject: {ticket.subject}\n"
-        f"Body:\n{ticket.body}"
+        f"Subject: {redact_text(ticket.subject)}\n"
+        f"Body:\n{redact_text(ticket.body)}"
     )
 
 

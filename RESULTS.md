@@ -100,6 +100,52 @@ Denials by reason in the sweep:
 | not_requestable | 95 |
 | requester_not_permitted | 137 |
 
+## Phase 3 completion (code layer only)
+
+Measured on top of commit 02f9fed (the working tree includes the changes committed with this entry). No model was called. Adds the approval workflow, the separate executor, PII redaction and sweeps over all seven propose tools (ADR-0025, ADR-0026). These checks show that the code layer cannot be talked into unauthorised proposals; they say nothing about model behaviour.
+
+| Measure | Value |
+|---|---|
+| Test suite | 213 passed, 1 warning in 18.35s |
+| Peak memory of the pytest process | 127.3 MiB |
+| Sweep dataset: users / groups / sites | 12001 / 157 / 97 |
+| Sweep seed | 20261201 |
+| Group-add sweep: samples / approval requests created | 600 / 90 |
+| Other-tools sweep: samples | 600 |
+| Invariant and audit violations, both sweeps | 0 |
+| Duration of both sweeps | 57.6 s |
+| Peak memory of the sweep process | 114.8 MiB |
+
+Approval requests created by the other-tools sweep:
+
+| Tool | Count |
+|---|---|
+| request_external_share | 9 |
+| request_guest_invite | 16 |
+| request_guest_renewal | 29 |
+| request_leaver_onedrive_access | 15 |
+| start_offboarding_checklist | 63 |
+| start_onboarding_checklist | 63 |
+
+Denials by reason in the other-tools sweep:
+
+| Reason code | Count |
+|---|---|
+| anyone_link | 54 |
+| confidential_view_only | 2 |
+| domain_not_approved | 20 |
+| invalid_email | 42 |
+| legal_hold | 39 |
+| no_joiner_record | 11 |
+| no_leaver_record | 16 |
+| not_line_manager | 44 |
+| personal_email_domain | 51 |
+| requester_not_permitted | 54 |
+| requester_not_sponsor | 14 |
+| restricted_content | 4 |
+| site_sharing_disabled | 13 |
+| sponsor_mismatch | 41 |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.

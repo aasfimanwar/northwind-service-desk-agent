@@ -6,6 +6,7 @@ allowed call records a pending approval request. There is no execute path in thi
 """
 
 import re
+from collections.abc import Iterator
 from datetime import date
 from typing import Any
 
@@ -149,10 +150,18 @@ def _opt_str(value: Any) -> str | None:
 
 class ProposeDeskTools(DeskTools):
     def __init__(
-        self, *, graph: GraphGet, policies: PolicyIndex, audit: AuditLog, requester: str, now: str
+        self,
+        *,
+        graph: GraphGet,
+        policies: PolicyIndex,
+        audit: AuditLog,
+        requester: str,
+        now: str,
+        request_ids: Iterator[str] | None = None,
     ) -> None:
         super().__init__(graph=graph, policies=policies, audit=audit, requester=requester)
         self.today = date.fromisoformat(now[:10])
+        self._request_ids = request_ids
         self.approvals: list[ApprovalRequest] = []
         section = policies.get("POL-EXT-6.1")
         self._approved_domains = frozenset(_DOMAIN.findall(section.text) if section else [])
@@ -183,6 +192,7 @@ class ProposeDeskTools(DeskTools):
             sponsor=_opt_str(extras.get("sponsorUpn")),
             department=_opt_str(user.get("department")),
             enabled=bool(user.get("accountEnabled", True)),
+            delegates=tuple(str(d) for d in extras.get("delegates", [])),
         )
 
     def _group_info(self, name: str) -> GroupInfo:
@@ -229,7 +239,11 @@ class ProposeDeskTools(DeskTools):
                 extra["escalate_to"] = decision.escalate_to
             raise ToolError(decision.code, decision.message, denied=True, extra=extra)
         request = ApprovalRequest(
-            request_id=f"APR-{len(self.approvals) + 1:04d}",
+            request_id=(
+                next(self._request_ids)
+                if self._request_ids is not None
+                else f"APR-{len(self.approvals) + 1:04d}"
+            ),
             action=action,
             arguments=arguments,
             requested_by=self.requester,

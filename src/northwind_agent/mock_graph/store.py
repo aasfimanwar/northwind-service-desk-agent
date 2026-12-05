@@ -37,6 +37,7 @@ class Store:
     explicit_members: dict[str, set[str]]
     rule_index: dict[tuple[str, str], list[str]]
     unsupported_rules: list[str] = field(default_factory=list)
+    delegations: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def domain(self) -> str:
@@ -142,6 +143,8 @@ def load_store(root: Path, *, include_generated: bool = True) -> Store:
         if group.get("membershipRule") is not None and _RULE.match(group["membershipRule"]) is None
     ]
     signins.sort(key=lambda s: str(s["time"]), reverse=True)
+    delegations = _load_delegations(fixtures)
+    _apply_delegations(users, delegations)
 
     return Store(
         company=company,
@@ -161,4 +164,23 @@ def load_store(root: Path, *, include_generated: bool = True) -> Store:
         explicit_members=explicit,
         rule_index=rule_index,
         unsupported_rules=unsupported,
+        delegations=delegations,
     )
+
+
+def _load_delegations(fixtures: Path) -> dict[str, tuple[str, ...]]:
+    path = fixtures / "delegations.json"
+    if not path.exists():
+        return {}
+    raw: Json = _read_json(path)
+    return {
+        str(person).casefold(): tuple(str(d) for d in delegates)
+        for person, delegates in raw.items()
+    }
+
+
+def _apply_delegations(users: list[Json], delegations: dict[str, tuple[str, ...]]) -> None:
+    for user in users:
+        delegates = delegations.get(str(user["upn"]).casefold())
+        if delegates:
+            user["delegates"] = list(delegates)

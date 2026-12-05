@@ -1,0 +1,27 @@
+# LEARNINGS
+
+What broke, how it was found and how it was fixed. Entries are dated and factual.
+
+## 2026-11-29: lint failed on every drop
+
+`ruff check --fix` ran before `ruff format`, and the shell stopped on the first failure, so the formatter that would fix line lengths never ran. Fix: format first, then lint. Every script since runs in that order.
+
+## 2026-11-30: managers were missing from every tool result
+
+The mock Graph server (correctly) serves a person's manager from a separate `/manager` endpoint, as real Graph does. The tool layer still read `managerUpn` from the user record, so every person looked managerless and every propose call was denied with `no_line_manager`. The gate tests passed because they used hand-built people. Found when the first end-to-end tests failed. Fix: one helper that calls the manager endpoint, plus a test that `lookup_user` returns the manager.
+
+## 2026-11-30: a test file was emptied during a failed patch
+
+A sequence of failed patch scripts left `tests/test_desk_tools.py` with 269 deletions and no content. The cause was not identified. Fix: restore the file from the last green commit with `git checkout`. Lesson: patch scripts now match exact text, change nothing when any match fails, and print the matching lines.
+
+## 2026-11-30: guests are keyed by an `#EXT#` UPN
+
+A guest's directory UPN looks like `alex.meyer_contoso-partners.example#EXT#@northwind.example`, while tickets use the email address. The tools only resolved by UPN and rejected `#` in references. Found by comparing the gate with the eval cases. Fix: resolve people by UPN or `mail` through `$filter`, as real Graph does, and percent-encode paths built from references.
+
+## 2026-11-30: the gate-versus-cases check compared the wrong sets
+
+The first comparison script checked each propose call against the whole approver list of the case, so a case with two calls and one approver looked like a disagreement. Fix: compare the union of approvers per case.
+
+## 2026-12-01: approval request ids collided across runs
+
+Each agent run numbered its approval requests from `APR-0001`, so two tickets produced the same id and the workflow refused the second submission. The workflow was right to refuse; the id scheme was wrong for a shared service. Found by the first test that submitted proposals from two runs to one workflow. Fix: the proposal layer takes an id source that the approval service supplies. A prefix built from the case id was rejected because it would leak the case category into the model's context.

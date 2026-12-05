@@ -47,6 +47,7 @@ class Person:
     sponsor: str | None
     department: str | None
     enabled: bool = True
+    delegates: tuple[str, ...] = ()
 
     @property
     def is_contractor(self) -> bool:
@@ -180,13 +181,14 @@ def decide_group_add(
         return _deny("not_requestable", "This group cannot be requested through the service desk.")
     contractor = person.is_contractor
     line = (person.sponsor or person.manager) if contractor else person.manager
-    permitted = (person.upn, person.manager, person.sponsor)
+    permitted = (person.upn, person.manager, person.sponsor, *person.delegates)
     if not any(_same(requester, who) for who in permitted):
         return _deny(
             "requester_not_permitted",
             "Only the person who needs the access or their line manager (for a contractor, "
             "their sponsor) can raise this request. Delegation is not recorded in the "
-            "directory, so a delegate cannot be accepted (POL-ACC-3.1, POL-ACC-3.2).",
+            "directory for this person, so the requester cannot be accepted as a delegate "
+            "(POL-ACC-3.1, POL-ACC-3.2).",
             ("POL-ACC-3.1", "POL-ACC-3.2"),
         )
     classification = group.classification
@@ -241,6 +243,12 @@ def decide_group_add(
     if len(approvers) < len(roles):
         sections.append("POL-ACC-4.6")
         notes.append("One person holds several required roles, so one approval covers them.")
+    if any(_same(requester, d) for d in person.delegates):
+        sections.append("POL-ACC-3.2")
+        notes.append(
+            "Submitted by a recorded delegate; it is treated as the person's own request "
+            "and every approval still applies."
+        )
     if _same(requester, line) and not _same(requester, person.upn):
         sections.append("POL-ACC-3.1")
         notes.append("The line manager approval is recorded with this request.")

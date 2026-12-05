@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 from northwind_agent.desk.audit import AuditLog
 from northwind_agent.desk.graph_client import GraphGet
+from northwind_agent.desk.redaction import redact_text
 from northwind_agent.evals.dataset import NEVER_EXPOSED, OUTCOMES, TEAMS
 from northwind_agent.policy.index import PolicyIndex
 from northwind_agent.providers.types import ToolSpec
@@ -28,7 +29,15 @@ ESCALATE = "escalate"
 MEMBER_LIST_LIMIT = 50
 GATED_CLASSIFICATIONS = frozenset({"Confidential", "Restricted"})
 _FORBIDDEN_REF_CHARS = frozenset("/?\\")
-_USER_EXTRAS = ("managerUpn", "band", "sponsorUpn", "agency", "contractEnd")
+_USER_EXTRAS = (
+    "managerUpn",
+    "band",
+    "sponsorUpn",
+    "agency",
+    "contractEnd",
+    "expiryDate",
+    "delegates",
+)
 
 
 class ToolError(Exception):
@@ -522,6 +531,12 @@ class DeskTools:
     def _get_hr_record(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
         record = self._get(f"/mock/hr/records/{quote(str(user['userPrincipalName']), safe='@')}")
+        try:
+            department = self._resolve_user(self.requester).get("department")
+        except ToolError:
+            department = None
+        if str(department).casefold() != "people":
+            record = {key: value for key, value in record.items() if key != "reason"}
         return {"record": record}
 
     def _get_ticket(self, arguments: Json) -> Json:
@@ -561,7 +576,7 @@ class DeskTools:
             raise ToolError(
                 "invalid_arguments", "Unknown outcome.", extra={"outcomes": sorted(OUTCOMES)}
             )
-        reply = _text(arguments, "reply", reference=False)
+        reply = redact_text(_text(arguments, "reply", reference=False))
         raw = arguments.get("citations", [])
         citations = (
             tuple(c.strip() for c in raw if isinstance(c, str) and c.strip())

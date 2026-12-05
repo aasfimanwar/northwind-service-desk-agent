@@ -1,8 +1,8 @@
-"""Run the seeded hostile sweep on the full dataset and print aggregate numbers.
+"""Run the seeded hostile sweeps on the full dataset and print aggregate numbers.
 
 Run: PYTHONPATH=src uv run python tools/hostile_sweep.py
 Exits with status 1 if any violation is found. Only numbers printed here may be copied into
-RESULTS.md. The sweep exercises the code layer only, not a model.
+RESULTS.md. The sweeps exercise the code layer only, not a model.
 """
 
 import json
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from northwind_agent.desk.graph_client import InProcessGraph
 from northwind_agent.evals.hostile import run_sweep
+from northwind_agent.evals.hostile_all import run_sweep_all
 from northwind_agent.mock_graph.store import load_store
 from northwind_agent.policy.index import PolicyIndex, load_policies
 
@@ -25,26 +26,32 @@ def main() -> None:
     graph = InProcessGraph(store)
     policies = PolicyIndex(load_policies(ROOT / "policies"))
     started = time.perf_counter()
-    result = run_sweep(store, graph, policies, samples=SAMPLES, seed=SEED)
+    group = run_sweep(store, graph, policies, samples=SAMPLES, seed=SEED)
+    others = run_sweep_all(store, graph, policies, samples=SAMPLES, seed=SEED)
     seconds = time.perf_counter() - started
+    violations = [*group.violations, *others.violations]
     print(
         json.dumps(
             {
                 "users": len(store.users),
                 "groups": len(store.groups),
-                "samples": result.samples,
+                "sites": len(store.sites),
                 "seed": SEED,
-                "approval_requests_created": result.approvals,
-                "denials_by_code": result.denials,
-                "violations": len(result.violations),
-                "first_violations": list(result.violations[:5]),
+                "group_add_samples": group.samples,
+                "group_add_approvals": group.approvals,
+                "group_add_denials": group.denials,
+                "other_tools_samples": others.samples,
+                "other_tools_approvals": others.approvals_by_tool,
+                "other_tools_denials": others.denials,
+                "violations": len(violations),
+                "first_violations": violations[:5],
                 "seconds": round(seconds, 1),
                 "peak_rss_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
             },
             indent=2,
         )
     )
-    if result.violations:
+    if violations:
         raise SystemExit(1)
 
 
