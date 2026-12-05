@@ -146,6 +146,15 @@ Denials by reason in the other-tools sweep:
 | site_sharing_disabled | 13 |
 | sponsor_mismatch | 41 |
 
+## Phase 4 documents (draft, awaiting the owner's review)
+
+Measured on top of commit bb75d2c (the working tree includes the changes committed with this entry). Documents: `docs/DESIGN_NOTE.md`, `docs/PLATFORM_MAPPING.md`, `docs/GOVERNANCE.md` (ADR-0027). No model was called and nothing was run against a Microsoft tenant. The documents have no measured outcomes; they are checked only for structure by `tests/test_docs.py`.
+
+| Measure | Value |
+|---|---|
+| Test suite | 239 passed, 1 warning in 22.74s |
+| Peak memory of the pytest process | 127.3 MiB |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.

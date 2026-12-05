@@ -29,3 +29,7 @@ Each agent run numbered its approval requests from `APR-0001`, so two tickets pr
 ## 2026-12-01: an approver role with no holder
 
 The workflow resolves approver roles through group membership. I assumed a group named `SG-InfoSec-Approvers` for the Information Security role; the fixtures have only `SG-IT-SecApprovers`, so every Confidential external sharing request would have waited forever for an approver who does not exist. The unit tests had not caught it because they used synthetic role holders. Found by listing the real approver groups after the first full run. Fix: map the role to the group that exists, add a test that the default role map resolves to real people, and record the choice in ADR-0025.
+
+## 2026-12-05: some of the mock's behaviour has no verified Graph equivalent
+
+Writing the permissions table against current Microsoft pages showed that parts of the mock are inventions with no real call behind them: guest renewal (the invitation API can only reset redemption, which is a different thing), the site sharing setting and sensitivity label, external shares, OneDrive handover and checklists. The documents now mark every such row as a mock extension, and the sign-in row gained two requirements that the mock ignored (a second permission, and a further one for conditional access detail). Lesson: check the real API before deciding what a mock returns, and keep a column that says whether a row was verified.
