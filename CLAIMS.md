@@ -22,6 +22,7 @@ Scope note for claims 4 to 6: they describe code that decides and records. They 
 - Prompt-injection resistance of a model.
 - Cost, latency or throughput per ticket with a model in the loop.
 - Observability, traces, runbook and the final evaluation with confidence intervals (Phases 5 and 6).
+- Traces visible in Langfuse Cloud: the exporter and the telemetry are built and tested offline, but no trace has been sent because the owner's Langfuse account and keys do not exist yet (ADR-0028).
 - The design note, platform mapping and governance document (drafted in Phase 4, verified against Microsoft documentation on 2026-12-05, awaiting the owner's review).
 - Any use of a real Microsoft 365 tenant, Copilot Studio, Foundry, Entra or Intune; the permission tables describe what a deployment would need and were not exercised.
 - Anything about Copilot Studio or Foundry (Path A was not taken, ADR-0001).

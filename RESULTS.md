@@ -155,6 +155,15 @@ Measured on top of commit bb75d2c (the working tree includes the changes committ
 | Test suite | 239 passed, 1 warning in 22.74s |
 | Peak memory of the pytest process | 127.3 MiB |
 
+## Phase 5 (offline part): tracing, telemetry and key checks
+
+Measured on top of commit 927811c (the working tree includes the changes committed with this entry). No model was called, nothing was sent to Langfuse and no trace exists yet (ADR-0028). Tracing and telemetry are tested with the scripted provider and in-memory exporters only, so no latency, cost or rate figure from a model run exists.
+
+| Measure | Value |
+|---|---|
+| Test suite | 252 passed, 2 warnings in 15.79s |
+| Peak memory of the pytest process | 132.4 MiB |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.
