@@ -163,3 +163,12 @@ def build_followup(message: Mapping[str, Any], *, keep_extra: bool) -> list[Json
         for call in calls
     ]
     return [echo, *results]
+
+
+def resolve_config_name(names: Sequence[str], model_id: str) -> str | None:
+    """The quota-config name for an API model id: exact, or a display name with hyphens."""
+    wanted = model_id.casefold()
+    for name in names:
+        if name == model_id or "-".join(name.casefold().split()) == wanted:
+            return name
+    return None

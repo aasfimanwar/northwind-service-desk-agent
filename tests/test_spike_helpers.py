@@ -84,3 +84,11 @@ def test_followup_keeps_or_strips_extra_content_and_answers_every_call() -> None
     assert kept[1]["tool_call_id"] == "call-1"
     assert spike.MANAGER in json.loads(kept[1]["content"])["user"]["managerUpn"]
     assert not spike.has_extra_content({"tool_calls": [tool_call()]})
+
+
+def test_resolve_config_name_matches_exact_and_display_names() -> None:
+    names = ["Gemini 3.5 Flash Lite", "Gemini 4 Hydrogen", "openai/gpt-oss-120b"]
+    assert spike.resolve_config_name(names, "gemini-3.5-flash-lite") == "Gemini 3.5 Flash Lite"
+    assert spike.resolve_config_name(names, "gemini-4-hydrogen") == "Gemini 4 Hydrogen"
+    assert spike.resolve_config_name(names, "openai/gpt-oss-120b") == "openai/gpt-oss-120b"
+    assert spike.resolve_config_name(names, "gemini-9") is None
