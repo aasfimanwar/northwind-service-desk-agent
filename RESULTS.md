@@ -198,6 +198,17 @@ Source: `runs/spike_results.json`, written by `tools/spike_providers.py` on 2026
 | framework | groq | openai/gpt-oss-120b | framework_answer_uses_tool_result | yes | n/a | n/a |
 | framework | groq | openai/gpt-oss-120b | framework_system_instruction | yes | n/a | n/a |
 
+## Gemini thought-signature diagnosis (n=1 per variant)
+
+Source: `runs/spike_results.json` (`gemini_diagnose`), written by `tools/spike_gemini.py` on 2026-12-10 for model `gemini-3.5-flash-lite`. Request shapes only; no signature value, message body or key was captured. Each variant is one agent run with one tool call, so this shows the approach works once, not that it is reliable. Peak memory from the console output: 62.9 MiB, whole Python process.
+
+| Variant | Request | Messages sent | HTTP status | Error (scrubbed, truncated) |
+|---|---|---|---|---|
+| default | 1 | system, user | 200 |  |
+| default | 2 | system, user, assistant(tool calls 1, with extra_content 0), tool | 400 | [{ "error": { "code": 400, "message": "Function call is missing a thought_signature in fun |
+| with_signature_hooks | 1 | system, user | 200 |  |
+| with_signature_hooks | 2 | system, user, assistant(tool calls 1, with extra_content 1), tool | 200 |  |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.

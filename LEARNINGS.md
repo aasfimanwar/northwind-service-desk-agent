@@ -41,3 +41,7 @@ The project is not packaged (`package = false`), so a script under `tools/` cann
 ## 2026-12-06: Gemini 3 models require thought signatures in tool loops
 
 A raw probe showed that both Gemini 3 models answer HTTP 400 ("Function call is missing a thought_signature") when the `extra_content` of the echoed assistant tool call is removed. The first agent run through Agent Framework's Chat Completions client against `gemini-3.5-flash-lite` also failed with a 400, while both Groq models passed. Lesson: a client that rebuilds the conversation from its own message types may silently drop provider-specific fields, so test a full tool loop per provider before choosing the integration.
+
+## 2026-12-06: capturing the HTTP exchange settled in one run what source reading could only suggest
+
+Reading the framework source showed hooks but no mention of thought signatures, which was suggestive, not proof. A diagnosis that captured the request shapes of both framework runs (message roles, tool calls, whether `extra_content` was present, HTTP status and scrubbed error text, never values) showed in one run that the default client sends the second request without the signature and Gemini rejects it, and that two small hooks fix it. Lesson: when a library hides what it sends, record the request shape at the HTTP layer before theorising.
