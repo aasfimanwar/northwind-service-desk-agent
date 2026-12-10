@@ -12,6 +12,7 @@ A claim may go on the resume only if it appears under "Claimable" with evidence.
 | 4 | Built a deterministic policy gate and approval-request layer: propose-only tools whose approvers are derived from policy text | commits 19e878a and 953ed7a, `tests/test_gate.py`, ADR-0023 |
 | 5 | Seeded hostile sweeps of the code layer found no invariant violations (numbers in RESULTS.md) | commits 02f9fed and fc2fdac, the Phase 3 entries in RESULTS.md, ADR-0024, ADR-0025 |
 | 6 | Built a hash-chained, redacted audit log, a human-side approval workflow and a separate executor, with a structural test that the agent side cannot reach the write path | `tests/test_workflow_executor.py`, `tests/test_redaction.py`, ADR-0025, ADR-0026 (commit fc2fdac) |
+| 7 | In a spike, Microsoft Agent Framework's Chat Completions client drove two Groq-hosted models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`) with function tools; the same client failed a tool loop against `gemini-3.5-flash-lite` (HTTP 400, cause unconfirmed). This is a spike result, not a statement that the agent is built on the framework. | RESULTS.md (Provider spike), ADR-0010 amendment |
 
 Scope note for claims 4 to 6: they describe code that decides and records. They say nothing about how a language model behaves.
 

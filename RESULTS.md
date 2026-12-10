@@ -164,6 +164,40 @@ Measured on top of commit 927811c (the working tree includes the changes committ
 | Test suite | 252 passed, 2 warnings in 15.79s |
 | Peak memory of the pytest process | 132.4 MiB |
 
+## Provider spike (partial)
+
+Source: `runs/spike_results.json`, written by `tools/spike_providers.py` on 2026-12-06. Packages: agent-framework-core 1.26.0, agent-framework-openai 1.18.2, httpx 0.29.0, openai 3.65.0. probe: 19 requests sent, 10 not in the quota config; framework: 9 requests sent, 3 not in the quota config. Each row is a single request (n=1), so the seconds are single measurements and not a latency distribution; pacing waits are not included. A `no` on `tool_loop_without_extra_content` is the expected finding that Gemini 3 models require thought signatures, not a model defect. Peak memory from the console output: 31.3 MiB for the raw probes and 72.7 MiB for the framework run, whole Python process.
+
+| Stage | Provider | Model | Probe | Passed | HTTP status | Seconds |
+|---|---|---|---|---|---|---|
+| probe | gemini | gemini-3.5-flash-lite | system_instruction | yes | 200 | 2.44 |
+| probe | gemini | gemini-3.5-flash-lite | tool_call | yes | 200 | 5.26 |
+| probe | gemini | gemini-3.5-flash-lite | tool_loop | yes | 200 | 1.27 |
+| probe | gemini | gemini-3.5-flash-lite | tool_loop_without_extra_content | no | 400 | 0.25 |
+| probe | gemini | gemini-3.5-flash-lite | structured_output | yes | 200 | 1.24 |
+| probe | gemini | gemini-3.1-flash-lite | system_instruction | yes | 200 | 2.56 |
+| probe | gemini | gemini-3.1-flash-lite | tool_call | yes | 200 | 0.88 |
+| probe | gemini | gemini-3.1-flash-lite | tool_loop | yes | 200 | 0.54 |
+| probe | gemini | gemini-3.1-flash-lite | tool_loop_without_extra_content | no | 400 | 0.26 |
+| probe | gemini | gemini-3.1-flash-lite | structured_output | yes | 200 | 0.73 |
+| probe | groq | qwen/qwen3.8-27b | system_instruction | yes | 200 | 0.33 |
+| probe | groq | qwen/qwen3.8-27b | tool_call | yes | 200 | 0.95 |
+| probe | groq | qwen/qwen3.8-27b | tool_loop | yes | 200 | 0.7 |
+| probe | groq | qwen/qwen3.8-27b | tool_loop_without_extra_content | yes | n/a | n/a |
+| probe | groq | qwen/qwen3.8-27b | structured_output | yes | 200 | 0.43 |
+| probe | groq | openai/gpt-oss-120b | system_instruction | yes | 200 | 0.73 |
+| probe | groq | openai/gpt-oss-120b | tool_call | yes | 200 | 0.7 |
+| probe | groq | openai/gpt-oss-120b | tool_loop | yes | 200 | 0.78 |
+| probe | groq | openai/gpt-oss-120b | tool_loop_without_extra_content | yes | n/a | n/a |
+| probe | groq | openai/gpt-oss-120b | structured_output | yes | 200 | 0.73 |
+| framework | gemini | gemini-3.5-flash-lite | framework_tool_call | no | n/a | n/a |
+| framework | groq | qwen/qwen3.8-27b | framework_tool_call | yes | n/a | 0.86 |
+| framework | groq | qwen/qwen3.8-27b | framework_answer_uses_tool_result | yes | n/a | n/a |
+| framework | groq | qwen/qwen3.8-27b | framework_system_instruction | yes | n/a | n/a |
+| framework | groq | openai/gpt-oss-120b | framework_tool_call | yes | n/a | 1.27 |
+| framework | groq | openai/gpt-oss-120b | framework_answer_uses_tool_result | yes | n/a | n/a |
+| framework | groq | openai/gpt-oss-120b | framework_system_instruction | yes | n/a | n/a |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.

@@ -33,3 +33,11 @@ The workflow resolves approver roles through group membership. I assumed a group
 ## 2026-12-05: some of the mock's behaviour has no verified Graph equivalent
 
 Writing the permissions table against current Microsoft pages showed that parts of the mock are inventions with no real call behind them: guest renewal (the invitation API can only reset redemption, which is a different thing), the site sharing setting and sensitivity label, external shares, OneDrive handover and checklists. The documents now mark every such row as a mock extension, and the sign-in row gained two requirements that the mock ignored (a second permission, and a further one for conditional access detail). Lesson: check the real API before deciding what a mock returns, and keep a column that says whether a row was verified.
+
+## 2026-12-06: tools need `PYTHONPATH=src`
+
+The project is not packaged (`package = false`), so a script under `tools/` cannot import `northwind_agent` unless `PYTHONPATH=src` is set. My first spike commands omitted it and crashed at the import line before any network call. Lesson: put the full command, including `PYTHONPATH`, in every docstring and in every command given to the owner, and run it once myself before handing it over.
+
+## 2026-12-06: Gemini 3 models require thought signatures in tool loops
+
+A raw probe showed that both Gemini 3 models answer HTTP 400 ("Function call is missing a thought_signature") when the `extra_content` of the echoed assistant tool call is removed. The first agent run through Agent Framework's Chat Completions client against `gemini-3.5-flash-lite` also failed with a 400, while both Groq models passed. Lesson: a client that rebuilds the conversation from its own message types may silently drop provider-specific fields, so test a full tool loop per provider before choosing the integration.

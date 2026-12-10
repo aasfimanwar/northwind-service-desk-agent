@@ -18,6 +18,10 @@ dev = [
     "pre-commit",
     "httpx>=0.29.0",
 ]
+framework = [
+    "agent-framework-core>=1.26.0",
+    "agent-framework-openai>=1.18.2",
+]
 
 [tool.uv]
 package = false
