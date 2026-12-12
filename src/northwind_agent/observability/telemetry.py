@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from northwind_agent.evals.metrics import CaseScore
 
 COST_NOTE = "Free tiers bill nothing; no list-price equivalent computed (prices not verified)."
-UNFINISHED = frozenset({"no_outcome", "max_steps"})
+UNFINISHED = frozenset({"no_outcome", "max_steps", "provider_error"})
 
 
 @dataclass(frozen=True)

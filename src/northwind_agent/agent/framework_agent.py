@@ -174,7 +174,26 @@ async def run_agent_framework(
         middleware=[DeskToolMiddleware(tools, recorded)],
         default_options=options,
     )
-    response = await agent.run(ticket_message(ticket))
+    try:
+        response = await agent.run(ticket_message(ticket))
+    except Exception as exc:
+        message = str(exc)
+        if "tool call validation failed" not in message.lower():
+            raise
+        # The provider refused a tool call that named a tool we did not offer. The call never
+        # reached our tool layer; the run is recorded as a provider error, not a wrong action.
+        tools.audit.append(
+            "provider_error", {"kind": "rejected_tool_call", "message": message[:200]}
+        )
+        return AgentResult(
+            "provider_error",
+            "",
+            (),
+            tuple(recorded),
+            counter["responses"],
+            Usage(0, 0),
+            "provider_error",
+        )
     details: Mapping[str, Any] = getattr(response, "usage_details", None) or {}
     usage = Usage(
         int(details.get("input_token_count") or 0), int(details.get("output_token_count") or 0)

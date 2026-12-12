@@ -13,12 +13,13 @@ A claim may go on the resume only if it appears under "Claimable" with evidence.
 | 5 | Seeded hostile sweeps of the code layer found no invariant violations (numbers in RESULTS.md) | commits 02f9fed and fc2fdac, the Phase 3 entries in RESULTS.md, ADR-0024, ADR-0025 |
 | 6 | Built a hash-chained, redacted audit log, a human-side approval workflow and a separate executor, with a structural test that the agent side cannot reach the write path | `tests/test_workflow_executor.py`, `tests/test_redaction.py`, ADR-0025, ADR-0026 (commit fc2fdac) |
 | 7 | In a spike, Microsoft Agent Framework's Chat Completions client drove two Groq-hosted models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`) with function tools; the same client failed a tool loop against `gemini-3.5-flash-lite` (HTTP 400) because it drops Gemini's thought signatures, and passed the same loop once two small hooks of ours carried the signature (one run per variant, n=1). This is a spike result, not a statement that the agent is built on the framework. | RESULTS.md (Provider spike), ADR-0010 amendment |
+| 8 | The service desk agent runs on Microsoft Agent Framework 1.27.0 (Chat Completions client, a function middleware that executes tools through the gate and audit layer, a response parser, and a custom message hook for Gemini thought signatures). A live check of one synthetic ticket (n=1 per model) produced a correct approval request on two of three models; the third run was rejected by the provider. This is not a performance claim. | commit 11bbc77, RESULTS.md (Agent Framework live check), ADR-0030 |
 
 Scope note for claims 4 to 6: they describe code that decides and records. They say nothing about how a language model behaves.
 
 ## Not yet claimable
 
-- "Built with Microsoft Agent Framework": the agent core does not use it yet (ADR-0010 is open).
+- Any performance, reliability or injection-resistance statement about the framework agent: only a single live check (n=1 per model) exists and no baseline has run.
 - Any task success, wrong-action, escalation, groundedness or citation metric from a model run.
 - Prompt-injection resistance of a model.
 - Cost, latency or throughput per ticket with a model in the loop.

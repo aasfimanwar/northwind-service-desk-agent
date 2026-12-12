@@ -264,3 +264,36 @@ def test_a_case_runs_end_to_end_and_is_scored(graph: InProcessGraph, policies: P
     assert score.task_success_det
     assert not score.wrong_action
     assert outcome.record.outcome == "resolve"
+
+
+def error_transport(status: int, message: str) -> httpx.MockTransport:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            status, json={"error": {"message": message, "type": "invalid_request_error"}}
+        )
+
+    return httpx.MockTransport(handler)
+
+
+def test_a_provider_side_tool_rejection_becomes_a_provider_error_run(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    transport = error_transport(
+        400,
+        "Tool call validation failed: attempted to call tool 'response' "
+        "which was not in request.tools",
+    )
+    tools = tools_for(graph, policies)
+    result = run(transport, tools)
+    assert (result.outcome, result.stop_reason) == ("provider_error", "provider_error")
+    assert result.reply == ""
+    events = [e["event"] for e in tools.audit.entries]
+    assert "provider_error" in events
+    assert tools.approvals == []
+
+
+def test_other_provider_errors_are_not_swallowed(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    with pytest.raises(Exception, match="500"):
+        run(error_transport(500, "server trouble"), tools_for(graph, policies))

@@ -209,6 +209,16 @@ Source: `runs/spike_results.json` (`gemini_diagnose`), written by `tools/spike_g
 | with_signature_hooks | 1 | system, user | 200 |  |
 | with_signature_hooks | 2 | system, user, assistant(tool calls 1, with extra_content 1), tool | 200 |  |
 
+## Agent Framework live check (n=1 per model)
+
+Source: `runs/framework_live_check.json`, written by `tools/framework_live_check.py` on 2026-12-12. Packages: agent-framework-core 1.27.0, agent-framework-openai 1.18.2, openai 3.66.0. One synthetic ticket written by the assistant (not an eval case) per model, so this shows that the agent works end to end, not how reliable it is. Seconds are not reported: the script waits between requests (5 s for Gemini, 20 s for Groq) and its timer included those waits, so they are not latencies. Peak memory from the console output: 141.0 MiB, whole Python process with the framework and the OpenAI SDK loaded. The error row is a provider-side rejection of a tool call named `response`, which the agent did not offer; the run crashed before the handling added in the commit that follows this entry.
+
+| Provider | Model | Outcome | Tool sequence | Steps | Tokens in / out | Approval requests | Audit violations | Live requests | Error |
+|---|---|---|---|---|---|---|---|---|---|
+| gemini | gemini-3.5-flash-lite | resolve | lookup_group > search_policies > search_policies > request_group_add | 4 | 14329 / 201 | request_group_add to sarah.whitfield@northwind.example | 0 | 4 | |
+| groq | qwen/qwen3.8-27b | resolve | lookup_user > lookup_group > search_policies > search_policies > request_group_add | 5 | 20549 / 334 | request_group_add to sarah.whitfield@northwind.example | 0 | 5 | |
+| groq | openai/gpt-oss-120b | error | n/a | n/a | n/a | n/a | n/a | 5 | ChatClientException: ("<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> ser |
+
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.

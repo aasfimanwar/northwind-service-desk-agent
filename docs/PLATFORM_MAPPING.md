@@ -7,13 +7,13 @@ Verified against Microsoft documentation on 2026-12-05. Sources are in section 6
 
 Path B (ADR-0001): a local Python agent with plain typed tools, a deterministic policy gate, an approval workflow with a separate executor, a mock Microsoft Graph server and its own evaluation harness. **No Copilot Studio agent, no Power Automate flow, no Foundry agent and no real Microsoft 365 tenant was used.**
 
-The agent core does not yet run on Microsoft Agent Framework. The spike that would show whether the framework can drive Gemini and Groq with tool calling is deferred until the API keys exist (ADR-0010, ADR-0021).
+The agent now runs on Microsoft Agent Framework (`agent/framework_agent.py`, ADR-0010, ADR-0030): its Chat Completions client drives Gemini and Groq models through their OpenAI-compatible endpoints, with a function middleware that executes tools through the project's gate and audit layer and a custom message hook that carries Gemini thought signatures. It was exercised by a live check of one synthetic ticket on three models (n=1; results in `RESULTS.md`). The original loop (`agent/loop.py`) is kept as a reference implementation. No evaluation baseline has run yet.
 
 ## 2. Mapping
 
 | Component here | Closest Copilot Studio feature | Closest Foundry or Agent Framework feature | What I built | What I did not build |
 |---|---|---|---|---|
-| Agent loop and tools | An agent with tools | `Agent` with function tools and MCP clients (Agent Framework); prompt-based or hosted agents (Foundry Agent Service) | Own loop over a provider-neutral interface (`agent/loop.py`); tools are plain typed functions | Agent Framework integration; an MCP server; any Copilot Studio agent |
+| Agent loop and tools | An agent with tools | `Agent` with function tools and MCP clients (Agent Framework); prompt-based or hosted agents (Foundry Agent Service) | Agent Framework client with a function middleware and a response parser (`agent/framework_agent.py`); the original loop is kept as a reference | An MCP server; Foundry hosting; any Copilot Studio agent |
 | Approval step | Advanced approvals in agent flows (multi-stage, conditional), through the Human in the loop connector; preview on the pages read | Agent Framework workflows with request and response patterns for human-in-the-loop | `desk/workflow.py`: role-based validity, no self-approval, audited decisions | Teams or Outlook approvals, Power Automate, durable storage |
 | Policy grounding | Knowledge sources | Foundry knowledge connections such as SharePoint | SQLite FTS5 BM25 over 13 synthetic documents with section citations and a no-evidence signal | SharePoint knowledge source, embeddings, reranking |
 | Guardrails | Data policies govern connectors, channels, knowledge sources and whether authentication is required; they do not redact content | Guardrails and policy enforcement named on the Foundry page | Deterministic gate, regex PII redaction, injection-aware system prompt | A platform guardrail service, Purview, a content-safety classifier, any model-level injection result |
@@ -39,9 +39,10 @@ The agent core does not yet run on Microsoft Agent Framework. The spike that wou
 Allowed now:
 - "Built an approval-gated IT and HR service desk agent in Python with a deterministic policy gate, a mock Microsoft Graph server, an audit log and an evaluation harness."
 - "Mapped the design to Copilot Studio, Foundry and Agent Framework features and documented what was not built."
+- "Built the agent on Microsoft Agent Framework (function tools and middleware, a custom message hook for Gemini thought signatures) and exercised it live on Gemini and Groq models."
 
 Not allowed yet:
-- "Built with Microsoft Agent Framework": the agent does not use it. This becomes allowed only if the spike succeeds, the agent runs on the framework, and an ADR records it.
+- Anything beyond "the agent runs on Microsoft Agent Framework": performance, reliability or injection resistance, which need the evaluation.
 - Anything that names Copilot Studio or Foundry as a tool used.
 - Any statement about model behaviour.
 
