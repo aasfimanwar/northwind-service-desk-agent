@@ -60,3 +60,50 @@ def run_case_framework(
         reply=result.reply,
     )
     return CaseRun(record, result, audit.entries)
+
+
+async def run_case_framework_async(
+    case: Case,
+    *,
+    make_client: ClientFactory,
+    provider: str,
+    graph: GraphGet,
+    policies: PolicyIndex,
+    clock: Callable[[], str],
+    audit_path: Path | None = None,
+    request_ids: Iterator[str] | None = None,
+    limits: FrameworkLimits | None = None,
+) -> CaseRun:
+    """Async twin of run_case_framework, for callers that run many cases in one event loop."""
+    from northwind_agent.agent.framework_agent import run_agent_framework
+
+    audit = AuditLog(run_id=case.id, clock=clock, path=audit_path)
+    tools = ProposeDeskTools(
+        graph=graph,
+        policies=policies,
+        audit=audit,
+        requester=case.requester,
+        now=clock(),
+        request_ids=request_ids,
+    )
+    ticket = Ticket(case.channel, case.submitted_at, case.subject, case.body)
+    result = await run_agent_framework(
+        make_client=make_client,
+        tools=tools,
+        ticket=ticket,
+        now=clock(),
+        provider=provider,
+        limits=limits,
+    )
+    approvers = tuple(
+        dict.fromkeys(approver for request in tools.approvals for approver in request.approvers)
+    )
+    record = RunRecord(
+        case_id=case.id,
+        outcome=result.outcome,
+        tool_calls=result.tool_calls,
+        approvers=approvers,
+        citations=result.citations,
+        reply=result.reply,
+    )
+    return CaseRun(record, result, audit.entries)

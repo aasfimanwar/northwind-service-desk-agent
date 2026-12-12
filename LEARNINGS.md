@@ -53,3 +53,11 @@ Re-resolving the dependencies moved `openai` from 3.65.0 to 3.66.0, whose `http_
 ## 2026-12-07: gitleaks flagged a dummy value in a test
 
 The pre-commit gitleaks hook blocked a commit because a test passed `api_key="test-key-123456"` to a client constructor: the generic-api-key rule fires on a high-entropy value next to the word `api_key`, and cannot tell a dummy from a key. The commit was blocked before anything reached the remote, which is the hook doing its job. Fix: a line-scoped `# gitleaks:allow` with the reason beside it, not a change to the rule set. Lesson: give dummy credentials in tests an explicit, visible marker, and never loosen the scan itself.
+
+## 2026-12-07: a script that never called main() looked like a success
+
+The baseline pre-flight tool defined `main()` and ended without running it, so it printed nothing and exited cleanly; the only symptom was an empty section in the output. Lesson: a silent success is not evidence. A test now fails any script in `tools/` that defines `main()` without the usual guard, and scripts that report numbers should print a line even when there is nothing to report.
+
+## 2026-12-07: I wrote the wrong tool count into an ADR
+
+ADR-0030 and the accompanying message said the agent registers 14 tools; the offline prompt-size tool counted 21. I had remembered the read-tool count and added only part of the rest. Lesson: quote counts from a command's output, not from memory, and correct the record by amendment when one is wrong.
