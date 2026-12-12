@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import httpx
+import httpx2 as httpx  # the HTTP client of the OpenAI SDK 3.x
 
 from northwind_agent.evals.cassette import CassetteMiss, Mode, _reject_credentials, request_hash
 

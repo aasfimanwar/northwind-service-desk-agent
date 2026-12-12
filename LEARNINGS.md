@@ -45,3 +45,11 @@ A raw probe showed that both Gemini 3 models answer HTTP 400 ("Function call is 
 ## 2026-12-06: capturing the HTTP exchange settled in one run what source reading could only suggest
 
 Reading the framework source showed hooks but no mention of thought signatures, which was suggestive, not proof. A diagnosis that captured the request shapes of both framework runs (message roles, tool calls, whether `extra_content` was present, HTTP status and scrubbed error text, never values) showed in one run that the default client sends the second request without the signature and Gemini rejects it, and that two small hooks fix it. Lesson: when a library hides what it sends, record the request shape at the HTTP layer before theorising.
+
+## 2026-12-07: the SDK's HTTP client changed package, and the type checker caught it before any request
+
+Re-resolving the dependencies moved `openai` from 3.65.0 to 3.66.0, whose `http_client` parameter is typed `httpx2.AsyncClient`, while my cassette transport and framework client were written against `httpx`. mypy reported it; at runtime it could have failed only after quota was spent. Lesson: the strict type check, run before any spending step, is part of the safety net for live checks, and a dependency update between a spike and its integration deserves a re-run of the spike's key claims.
+
+## 2026-12-07: gitleaks flagged a dummy value in a test
+
+The pre-commit gitleaks hook blocked a commit because a test passed `api_key="test-key-123456"` to a client constructor: the generic-api-key rule fires on a high-entropy value next to the word `api_key`, and cannot tell a dummy from a key. The commit was blocked before anything reached the remote, which is the hook doing its job. Fix: a line-scoped `# gitleaks:allow` with the reason beside it, not a change to the rule set. Lesson: give dummy credentials in tests an explicit, visible marker, and never loosen the scan itself.

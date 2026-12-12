@@ -2,7 +2,7 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
-import httpx
+import httpx2 as httpx  # the HTTP client of the OpenAI SDK 3.x
 import pytest
 
 from northwind_agent.evals.cassette import CassetteMiss, Mode

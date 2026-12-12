@@ -5,7 +5,10 @@ description = "Synthetic IT and HR service desk agent: a portfolio project cover
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
 dependencies = [
+    "agent-framework-core>=1.27.0",
+    "agent-framework-openai>=1.18.2",
     "fastapi>=0.165.0",
+    "httpx2>=2.18.1",
     "opentelemetry-exporter-otlp-proto-http>=1.46.1",
     "opentelemetry-sdk>=1.46.1",
 ]
@@ -18,10 +21,7 @@ dev = [
     "pre-commit",
     "httpx>=0.29.0",
 ]
-framework = [
-    "agent-framework-core>=1.26.0",
-    "agent-framework-openai>=1.18.2",
-]
+framework = []
 
 [tool.uv]
 package = false

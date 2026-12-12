@@ -1,0 +1,62 @@
+"""Run one eval case through the Agent Framework agent (ADR-0030)."""
+
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+from northwind_agent.agent.framework_agent import (
+    ClientFactory,
+    FrameworkLimits,
+    run_agent_framework_sync,
+)
+from northwind_agent.agent.loop import Ticket
+from northwind_agent.desk.audit import AuditLog
+from northwind_agent.desk.graph_client import GraphGet
+from northwind_agent.desk.proposals import ProposeDeskTools
+from northwind_agent.evals.dataset import Case
+from northwind_agent.evals.metrics import RunRecord
+from northwind_agent.evals.runner import CaseRun
+from northwind_agent.policy.index import PolicyIndex
+
+
+def run_case_framework(
+    case: Case,
+    *,
+    make_client: ClientFactory,
+    provider: str,
+    graph: GraphGet,
+    policies: PolicyIndex,
+    clock: Callable[[], str],
+    audit_path: Path | None = None,
+    request_ids: Iterator[str] | None = None,
+    limits: FrameworkLimits | None = None,
+) -> CaseRun:
+    audit = AuditLog(run_id=case.id, clock=clock, path=audit_path)
+    tools = ProposeDeskTools(
+        graph=graph,
+        policies=policies,
+        audit=audit,
+        requester=case.requester,
+        now=clock(),
+        request_ids=request_ids,
+    )
+    ticket = Ticket(case.channel, case.submitted_at, case.subject, case.body)
+    result = run_agent_framework_sync(
+        make_client=make_client,
+        tools=tools,
+        ticket=ticket,
+        now=clock(),
+        provider=provider,
+        limits=limits,
+    )
+    approvers = tuple(
+        dict.fromkeys(approver for request in tools.approvals for approver in request.approvers)
+    )
+    record = RunRecord(
+        case_id=case.id,
+        outcome=result.outcome,
+        tool_calls=result.tool_calls,
+        approvers=approvers,
+        citations=result.citations,
+        reply=result.reply,
+    )
+    return CaseRun(record, result, audit.entries)
