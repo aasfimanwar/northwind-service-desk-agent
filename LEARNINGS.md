@@ -61,3 +61,7 @@ The baseline pre-flight tool defined `main()` and ended without running it, so i
 ## 2026-12-07: I wrote the wrong tool count into an ADR
 
 ADR-0030 and the accompanying message said the agent registers 14 tools; the offline prompt-size tool counted 21. I had remembered the read-tool count and added only part of the rest. Lesson: quote counts from a command's output, not from memory, and correct the record by amendment when one is wrong.
+
+## 2026-12-12: a long paste can stop partway and leave the shell waiting
+
+A long script pasted into the terminal cut off before its closing marker, so the shell sat in heredoc mode and would have swallowed whatever came next. Symptom: the output ends in the middle of the script text with no prompt. Fix: Ctrl+C, then paste again. The guard lines at the top of every script keep a second paste from doing damage.
