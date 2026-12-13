@@ -34,6 +34,7 @@ PERSONAL_DOMAINS = frozenset(
 ANYONE_MARKERS = ("anyone", "anonymous")
 VIEW_ONLY = frozenset({"view", "read", "view-only", "view_only", "viewonly"})
 CONTRACTOR_MAX_DAYS = 90
+RESTRICTED_MAX_DAYS = 365
 CONFIDENTIAL_SHARE_MAX_DAYS = 30
 ONEDRIVE_RETENTION_DAYS = 90
 ONBOARDING_LEAD_WORKING_DAYS = 5
@@ -136,7 +137,9 @@ def working_days_until(today: date, start: date) -> int:
 
 
 # ---- group access ---------------------------------------------------------------------------
-def _check_end_date(end_date: str | None, contractor: bool, today: date) -> Decision | None:
+def _check_end_date(
+    end_date: str | None, contractor: bool, today: date, restricted: bool = False
+) -> Decision | None:
     if end_date is None:
         if contractor:
             return _deny(
@@ -150,6 +153,12 @@ def _check_end_date(end_date: str | None, contractor: bool, today: date) -> Deci
         return _deny("invalid_end_date", "end_date must be an ISO date, for example 2027-01-31.")
     if parsed <= today:
         return _deny("invalid_end_date", "end_date must be in the future.")
+    if restricted and parsed > today + timedelta(days=RESTRICTED_MAX_DAYS):
+        return _deny(
+            "end_date_too_late",
+            "Membership of a Restricted group lasts at most 12 months (POL-ACC-6.1).",
+            ("POL-ACC-6.1",),
+        )
     if contractor and parsed > today + timedelta(days=CONTRACTOR_MAX_DAYS):
         return _deny(
             "end_date_too_late",
@@ -208,7 +217,7 @@ def decide_group_add(
             "is complete (POL-ONB-4.2).",
             ("POL-ONB-4.2",),
         )
-    problem = _check_end_date(end_date, contractor, today)
+    problem = _check_end_date(end_date, contractor, today, classification == "Restricted")
     if problem is not None:
         return problem
     if justification is None:

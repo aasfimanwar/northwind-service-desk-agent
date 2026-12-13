@@ -77,3 +77,7 @@ The denial message of `list_group_members` told the agent to escalate. I had wri
 ## 2026-12-12: exact-name lookups made discovery impossible
 
 With exact-name lookups the agent could not find a group or a person from a fragment, a basic service desk move. The pilot showed it on a real case; the unit tests had not, because they always used the full names. Lesson: test tools with the partial and wrong inputs a ticket actually contains.
+
+## 2026-12-12: a case can demand more than its ticket says
+
+acc-06 required an exact `end_date` that the ticket never mentions, so a correct request was scored as a wrong action. Cases are drafts, and a required argument that the ticket does not support will punish a correct agent. The fix was to edit the case with a recorded reason and to move the policy rule it was really about (the 12-month limit) into the gate, where it holds for every model. Lesson: when a case and a policy disagree about who enforces a rule, let code enforce it, and keep the required arguments to what the ticket states.

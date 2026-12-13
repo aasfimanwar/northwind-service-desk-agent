@@ -314,3 +314,13 @@ def test_recorded_delegate_may_submit_and_the_approvals_are_unchanged() -> None:
     assert "POL-ACC-3.2" in decision.citations
     assert any("recorded delegate" in note for note in decision.notes)
     assert add(requester="other@x", person=delegate_target).code == "requester_not_permitted"
+
+
+def test_restricted_membership_is_limited_to_twelve_months() -> None:
+    restricted = group(classification="Restricted")
+    assert add(group=restricted, end_date="2027-12-01").allowed
+    late = add(group=restricted, end_date="2027-12-02")
+    assert (late.allowed, late.code) == (False, "end_date_too_late")
+    assert "POL-ACC-6.1" in late.citations
+    assert add(group=group(classification="Confidential"), end_date="2028-06-01").allowed
+    assert add(group=restricted).allowed  # no end date: the note about 12 months applies
