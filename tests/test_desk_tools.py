@@ -288,3 +288,33 @@ def test_guests_can_be_found_by_mail_and_by_their_directory_upn(
     assert "#EXT#" in guest["upn"]
     again = tools.execute("lookup_user", {"user": guest["upn"]})["user"]
     assert again["upn"] == guest["upn"]
+
+
+def test_a_denied_member_list_does_not_tell_the_agent_to_escalate(
+    store: Store, graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    group = gated_group(store)
+    owners = {o.casefold() for o in group["owners"]}
+    outsider = next(u["upn"] for u in store.users if u["upn"].casefold() not in owners)
+    tools = make_tools(graph, policies, requester=outsider)
+    denied = tools.execute("list_group_members", {"group": group["displayName"]})
+    assert denied["error"]["code"] == "denied"
+    assert "scalate" not in denied["error"]["message"]
+
+
+def test_unknown_group_names_return_similar_names_by_search(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    result = make_tools(graph, policies).execute("lookup_group", {"group": "platform"})
+    assert result["error"]["code"] == "not_found"
+    assert "SG-Eng-Platform-Dev" in result["error"]["similar_names"]
+
+
+def test_unknown_short_names_return_candidates(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    result = make_tools(graph, policies).execute("lookup_user", {"user": "emily"})
+    assert result["error"]["code"] == "not_found"
+    assert "emily.walsh@northwind.example" in result["error"]["candidates"]
+    nobody = make_tools(graph, policies).execute("lookup_user", {"user": "zzzzqqq"})
+    assert nobody["error"]["candidates"] == []

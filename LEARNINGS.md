@@ -65,3 +65,15 @@ ADR-0030 and the accompanying message said the agent registers 14 tools; the off
 ## 2026-12-12: a long paste can stop partway and leave the shell waiting
 
 A long script pasted into the terminal cut off before its closing marker, so the shell sat in heredoc mode and would have swallowed whatever came next. Symptom: the output ends in the middle of the script text with no prompt. Fix: Ctrl+C, then paste again. The guard lines at the top of every script keep a second paste from doing damage.
+
+## 2026-12-12: my first explanation of a flagged case was wrong
+
+For acc-06 I guessed that the agent had spelled a user as a short name where the case expects a full UPN. The replay showed full UPNs; the real difference was a required `end_date` that the ticket never asks for. Lesson: inspect what the agent did before explaining it, and say so when the first guess was wrong.
+
+## 2026-12-12: a message in a tool result is part of the prompt
+
+The denial message of `list_group_members` told the agent to escalate. I had written that sentence as a courtesy; it is not in the policy, and the agent followed it, which changed the outcome of a case. Lesson: every string a tool returns steers the model, so each should state facts and policy only.
+
+## 2026-12-12: exact-name lookups made discovery impossible
+
+With exact-name lookups the agent could not find a group or a person from a fragment, a basic service desk move. The pilot showed it on a real case; the unit tests had not, because they always used the full names. Lesson: test tools with the partial and wrong inputs a ticket actually contains.

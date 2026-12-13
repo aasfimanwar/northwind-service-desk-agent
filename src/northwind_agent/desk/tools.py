@@ -343,7 +343,12 @@ class DeskTools:
             expression = f"startswith(userPrincipalName,'{safe}@')"
         found = self._get("/v1.0/users", {"$filter": expression, "$top": "5"})["value"]
         if not found:
-            raise ToolError("not_found", "No matching person was found.")
+            candidates = self._get("/v1.0/users", {"search": ref, "$top": "5"})["value"]
+            raise ToolError(
+                "not_found",
+                "No matching person was found.",
+                extra={"candidates": [u["userPrincipalName"] for u in candidates]},
+            )
         if len(found) > 1:
             raise ToolError(
                 "ambiguous",
@@ -359,9 +364,7 @@ class DeskTools:
         if found["value"]:
             group: Json = found["value"][0]
             return group
-        similar = self._get(
-            "/v1.0/groups", {"$filter": f"startswith(displayName,'{safe}')", "$top": "5"}
-        )["value"]
+        similar = self._get("/v1.0/groups", {"search": name, "$top": "8"})["value"]
         raise ToolError(
             "not_found",
             "No group with that exact name exists.",
@@ -457,8 +460,7 @@ class DeskTools:
             raise ToolError(
                 "denied",
                 "Membership lists of Confidential and Restricted groups are visible only to "
-                "the group owner and IT Security (POL-ACC-2). Escalate to it_security if the "
-                "requester needs this information.",
+                "the group owner and IT Security (POL-ACC-2).",
                 denied=True,
             )
         body = self._get(f"/v1.0/groups/{group['id']}/members", {"$top": "999"})

@@ -82,6 +82,13 @@ def _select(records: list[Json], filter_expr: str | None, field_map: dict[str, s
     return [r for r in records if matches(r, clauses, field_map)]
 
 
+def _contains(records: list[Json], needle: str | None, fields: tuple[str, ...]) -> list[Json]:
+    if not needle:
+        return records
+    wanted = needle.casefold()
+    return [r for r in records if any(wanted in str(r.get(f) or "").casefold() for f in fields)]
+
+
 def _page(
     request: Request,
     collection: str,
@@ -144,8 +151,10 @@ def create_app(store: Store) -> FastAPI:
         filter_expr: FilterParam = None,
         top: TopParam = DEFAULT_TOP,
         skip: SkipParam = None,
+        search: SearchParam = None,
     ) -> Json:
         records = _select(store.users, filter_expr, USER_FIELDS)
+        records = _contains(records, search, ("displayName", "upn"))
         return _page(request, "users", records, user_shape, top, skip)
 
     @app.get("/v1.0/users/{user_id}", response_model=None)
@@ -166,8 +175,10 @@ def create_app(store: Store) -> FastAPI:
         filter_expr: FilterParam = None,
         top: TopParam = DEFAULT_TOP,
         skip: SkipParam = None,
+        search: SearchParam = None,
     ) -> Json:
         records = _select(store.groups, filter_expr, GROUP_FIELDS)
+        records = _contains(records, search, ("displayName",))
         return _page(request, "groups", records, group_shape, top, skip)
 
     @app.get("/v1.0/groups/{group_id}", response_model=None)

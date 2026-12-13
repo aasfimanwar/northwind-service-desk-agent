@@ -254,3 +254,11 @@ def test_filter_by_mail_finds_guests_and_employees(client: TestClient) -> None:
     assert guest["value"][0]["userType"] == "Guest"
     employee = get_ok(client, "/v1.0/users", {"$filter": f"mail eq '{TOM}'"})
     assert upns(employee) == [TOM]
+
+
+def test_search_finds_groups_and_users_by_substring(client: TestClient) -> None:
+    groups = get_ok(client, "/v1.0/groups", {"search": "PLATFORM"})
+    assert "SG-Eng-Platform-Dev" in [g["displayName"] for g in groups["value"]]
+    users = get_ok(client, "/v1.0/users", {"search": "emily"})
+    assert "emily.walsh@northwind.example" in upns(users)
+    assert get_ok(client, "/v1.0/users", {"search": "zzzzqqq"})["value"] == []
