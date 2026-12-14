@@ -23,6 +23,7 @@ Scope note for claims 4 to 6: they describe code that decides and records. They 
 - Any performance, reliability or injection-resistance statement about the framework agent: a DEV baseline exists (claim 9) but it is deterministic-only, n=56, one run, unreviewed cases and an unlocked split, so it supports no reliability or injection-resistance statement.
 - Any groundedness, citation-support or required-facts metric (the judge is not built), any task-success figure beyond the deterministic part, and any figure on the locked test split.
 - Prompt-injection resistance of a model.
+- Any improvement from prompt v2 beyond the DEV paired comparison in RESULTS.md (deterministic metrics, 36 non-calibration cases, one run, rules written from these cases): confirming it needs the locked test split, which needs the owner's case review and the split lock.
 - Cost, latency or throughput per ticket with a model in the loop.
 - Observability, traces, runbook and the final evaluation with confidence intervals (Phases 5 and 6).
 - Traces visible in Langfuse Cloud: the exporter and the telemetry are built and tested offline, but no trace has been sent because the owner's Langfuse account and keys do not exist yet (ADR-0028).
