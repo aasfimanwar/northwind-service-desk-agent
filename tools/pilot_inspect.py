@@ -1,6 +1,8 @@
 """Replay pilot cases from the cassette and print what the agent did (ADR-0031).
 
 Run: PYTHONPATH=src uv run python tools/pilot_inspect.py [--ids acc-06 adv-06]
+Baseline: --results runs/baseline_dev_gemini_gemini-3.5-flash-lite.json --cassette-dir
+runs/cassettes/baseline_dev1/gemini-3.5-flash-lite (the pilot files stay the defaults).
 Replay only: no network and no quota. Calibration cases are refused. By default it shows the pilot
 cases that did not match, had a wrong action or a forbidden call, or used seven or more steps.
 """
@@ -52,7 +54,9 @@ async def main_async(args: argparse.Namespace) -> int:
         or r.get("outcome_match") is False
         or r.get("wrong_action")
         or int(r.get("steps", 0)) >= 7
+        or r.get("task_success_det") is False
     ]
+    print("selected", len(ids), "cases:", *ids)
     cases, errors = parse_cases((ROOT / "eval" / "cases" / "cases.jsonl").read_text("utf-8"))
     if errors:
         print(f"{len(errors)} validation error(s) in the cases file")
@@ -60,7 +64,14 @@ async def main_async(args: argparse.Namespace) -> int:
     by_id = {c.id: c for c in cases}
     graph = InProcessGraph(load_store(ROOT))
     policies = PolicyIndex(load_policies(ROOT / "policies"))
-    directory = ROOT / "runs" / "cassettes" / "pilot" / model.replace("/", "_")
+    directory = (
+        Path(args.cassette_dir)
+        if args.cassette_dir
+        else ROOT / "runs" / "cassettes" / "pilot" / model.replace("/", "_")
+    )
+    if not directory.is_dir():
+        print(f"ABORT: cassette directory {directory} does not exist")
+        return 2
     transport = CassetteTransport(directory, Mode.REPLAY)
 
     def make_client(parser: ResponseParser, preparer: MessagePreparer) -> Any:
@@ -151,14 +162,18 @@ async def main_async(args: argparse.Namespace) -> int:
         )
     print("=" * 78)
     print(f"replay hits {transport.hits}, live calls {transport.live_calls} (must be 0)")
-    return 0
+    return 0 if transport.live_calls == 0 else 1
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Inspect pilot cases by replay (ADR-0031)")
     parser.add_argument(
-        "--pilot", default=str(ROOT / "runs" / "pilot_gemini_gemini-3.5-flash-lite.json")
+        "--pilot",
+        "--results",
+        dest="pilot",
+        default=str(ROOT / "runs" / "pilot_gemini_gemini-3.5-flash-lite.json"),
     )
+    parser.add_argument("--cassette-dir", dest="cassette_dir", default=None)
     parser.add_argument("--ids", nargs="*")
     args = parser.parse_args()
     return asyncio.run(main_async(args))
