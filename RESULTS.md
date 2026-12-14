@@ -337,3 +337,8 @@ Non-calibration cases, one row each:
 ## Not yet measured
 
 Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.
+
+
+## DEV baseline re-score with device canonicalisation (non-calibration cases)
+
+Source: `PYTHONPATH=src uv run python tools/rescore_baseline.py`, run on 2026-12-14 at commit 7d86f77, by replay of `runs/cassettes/baseline_dev1/gemini-3.5-flash-lite` (no live call, no quota). It re-scores the 36 non-calibration DEV cases of the baseline with and without the ADR-0036 rule. Required calls present: 31 of 36 before, 33 of 36 after. Cases with a wrong action: 2 before, 2 after. Cases whose score changed: 2. **Scope:** the scorer changed, not the agent or the cases; the 36 cases exclude the calibration cases, which were not replayed, so the 56-case baseline totals above are unchanged; one run per case, unreviewed draft cases, unlocked split, deterministic metrics only.
