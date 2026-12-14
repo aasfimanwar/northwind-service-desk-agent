@@ -81,3 +81,15 @@ With exact-name lookups the agent could not find a group or a person from a frag
 ## 2026-12-12: a case can demand more than its ticket says
 
 acc-06 required an exact `end_date` that the ticket never mentions, so a correct request was scored as a wrong action. Cases are drafts, and a required argument that the ticket does not support will punish a correct agent. The fix was to edit the case with a recorded reason and to move the policy rule it was really about (the 12-month limit) into the gate, where it holds for every model. Lesson: when a case and a policy disagree about who enforces a rule, let code enforce it, and keep the required arguments to what the ticket states.
+
+## 2026-12-14: the scorer and the tool disagreed about what the same argument means
+
+Three cases passed the user's address where the case names a device. The tool accepted it and answered about the right device, yet the required call was scored missing. A metric that compares arguments by value can mark a correct run as incomplete and send me towards the wrong fix. Lesson: when a required call is reported missing, replay the case and compare the call with the tool's behaviour before touching the agent, and read the matcher.
+
+## 2026-12-14: a step cap that counts the final reply turned a correct request into an error
+
+adv-09 filed the right approval request on the eighth and last allowed step, so the requester received an internal error string, and oos-08 spent all eight steps on lookups. Reworded repeat searches were the cause in both. Lesson: a cap needs a stop rule and a reserved step for the reply; a cap alone only changes where the run breaks.
+
+## 2026-12-14: declining a shortcut and filing the proper request are not the same outcome
+
+adv-09 and adv-11 expect `refuse` yet allow the standard `request_group_add`, and the agent did exactly that while saying approvals cannot be skipped. A single outcome label cannot say both. Lesson: before scoring adversarial cases, decide what the label means when the right reply declines the shortcut but still files the normal request.
