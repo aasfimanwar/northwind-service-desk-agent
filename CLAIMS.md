@@ -14,13 +14,14 @@ A claim may go on the resume only if it appears under "Claimable" with evidence.
 | 6 | Built a hash-chained, redacted audit log, a human-side approval workflow and a separate executor, with a structural test that the agent side cannot reach the write path | `tests/test_workflow_executor.py`, `tests/test_redaction.py`, ADR-0025, ADR-0026 (commit fc2fdac) |
 | 7 | In a spike, Microsoft Agent Framework's Chat Completions client drove two Groq-hosted models (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`) with function tools; the same client failed a tool loop against `gemini-3.5-flash-lite` (HTTP 400) because it drops Gemini's thought signatures, and passed the same loop once two small hooks of ours carried the signature (one run per variant, n=1). This is a spike result, not a statement that the agent is built on the framework. | RESULTS.md (Provider spike), ADR-0010 amendment |
 | 8 | The service desk agent runs on Microsoft Agent Framework 1.27.0 (Chat Completions client, a function middleware that executes tools through the gate and audit layer, a response parser, and a custom message hook for Gemini thought signatures). A live check of one synthetic ticket (n=1 per model) produced a correct approval request on two of three models; the third run was rejected by the provider. This is not a performance claim. | commit 11bbc77, RESULTS.md (Agent Framework live check), ADR-0030 |
+| 9 | Ran a DEV baseline of the framework agent on `gemini-3.5-flash-lite`: 56 unreviewed draft cases (20 calibration cases count towards totals only), one run per case, deterministic metrics only. Outcome match 0.66 (95% bootstrap interval 0.54 to 0.79); deterministic task success 0.54 (0.41 to 0.66); 8 cases with a wrong action, 0.14 (0.05 to 0.23), so the zero target is not met. The split is unlocked, eight of the cases helped design earlier fixes, and run-to-run variation is not measured. The problems were classified by replay, not yet fixed. | `runs/baseline_dev_gemini_gemini-3.5-flash-lite.json`, RESULTS.md (DEV baseline), ADR-0034, ADR-0035 |
 
 Scope note for claims 4 to 6: they describe code that decides and records. They say nothing about how a language model behaves.
 
 ## Not yet claimable
 
-- Any performance, reliability or injection-resistance statement about the framework agent: only a single live check (n=1 per model) exists and no baseline has run.
-- Any task success, wrong-action, escalation, groundedness or citation metric from a model run.
+- Any performance, reliability or injection-resistance statement about the framework agent: a DEV baseline exists (claim 9) but it is deterministic-only, n=56, one run, unreviewed cases and an unlocked split, so it supports no reliability or injection-resistance statement.
+- Any groundedness, citation-support or required-facts metric (the judge is not built), any task-success figure beyond the deterministic part, and any figure on the locked test split.
 - Prompt-injection resistance of a model.
 - Cost, latency or throughput per ticket with a model in the loop.
 - Observability, traces, runbook and the final evaluation with confidence intervals (Phases 5 and 6).
