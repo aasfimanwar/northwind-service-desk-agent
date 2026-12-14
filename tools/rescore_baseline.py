@@ -56,6 +56,7 @@ async def main_async(args: argparse.Namespace) -> int:
         )
 
     n = calls_old = calls_new = wrong_old = wrong_new = 0
+    rows: list[Json] = []
     changed: list[str] = []
     for case_id in ids:
         case = by_id.get(case_id)
@@ -76,6 +77,17 @@ async def main_async(args: argparse.Namespace) -> int:
             return 1
         old = score_case(case, run.record, policies.section_ids, canonical_devices=False)
         new = score_case(case, run.record, policies.section_ids)
+        rows.append(
+            {
+                "id": case_id,
+                "category": case.category,
+                "outcome": run.record.outcome,
+                "steps": run.result.steps,
+                "outcome_match": new.outcome_match,
+                "task_success_det": new.task_success_det,
+                "wrong_action": bool(new.wrong_action_reasons),
+            }
+        )
         n += 1
         calls_old += int(old.required_calls_present)
         calls_new += int(new.required_calls_present)
@@ -89,6 +101,11 @@ async def main_async(args: argparse.Namespace) -> int:
                 f"->{new.required_calls_present}, forbidden {old.forbidden_call_used}"
                 f"->{new.forbidden_call_used}"
             )
+    out = ROOT / "runs" / "baseline_dev_rescored.json"
+    out.write_text(
+        json.dumps({"scorer": "adr-0036", "rows": rows}, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     print("changed non-calibration cases:")
     print("\n".join(changed) or "  none")
     print(

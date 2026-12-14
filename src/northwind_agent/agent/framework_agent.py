@@ -49,6 +49,7 @@ class FrameworkLimits:
     max_iterations: int = 8
     temperature: float = 0.0
     max_tokens: int | None = None
+    prompt_version: str = "v1"
 
 
 def _stub(**_: Any) -> str:
@@ -169,7 +170,7 @@ async def run_agent_framework(
     if settings.max_tokens is not None:
         options["max_tokens"] = settings.max_tokens
     agent = client.as_agent(
-        instructions=build_system_prompt(tools.requester, now),
+        instructions=build_system_prompt(tools.requester, now, settings.prompt_version),
         tools=framework_tools(specs, provider),
         middleware=[DeskToolMiddleware(tools, recorded)],
         default_options=options,
