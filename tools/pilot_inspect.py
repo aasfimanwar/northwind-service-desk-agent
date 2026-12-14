@@ -116,7 +116,7 @@ async def main_async(args: argparse.Namespace) -> int:
                 graph=graph,
                 policies=policies,
                 clock=lambda: CLOCK,
-                limits=FrameworkLimits(),
+                limits=FrameworkLimits(prompt_version=args.prompt_version),
             )
         except CassetteMiss as exc:
             print(f"  re-record required: {exc}")
@@ -174,6 +174,7 @@ def main() -> int:
         default=str(ROOT / "runs" / "pilot_gemini_gemini-3.5-flash-lite.json"),
     )
     parser.add_argument("--cassette-dir", dest="cassette_dir", default=None)
+    parser.add_argument("--prompt-version", dest="prompt_version", default="v1")
     parser.add_argument("--ids", nargs="*")
     args = parser.parse_args()
     return asyncio.run(main_async(args))
