@@ -136,7 +136,48 @@ def _norm_id(value: str) -> str:
     return value.strip().upper()
 
 
-def score_case(case: Case, run: RunRecord, valid_citation_ids: frozenset[str]) -> CaseScore:
+DEVICE_TOOL = "get_device_compliance"
+
+
+def _canonical_device_calls(case: Case, run: RunRecord) -> RunRecord:
+    """Count a lookup by the requester's own address as a lookup of the device a case names.
+
+    The tool resolves an address to that person's devices, so the call returns the named device.
+    Applies only when the case names exactly one device (ADR-0036).
+    """
+    named = {
+        _norm(spec.args["device"])
+        for spec in (
+            *case.required_tool_calls,
+            *case.allowed_tool_calls,
+            *case.forbidden_tool_calls,
+        )
+        if spec.tool == DEVICE_TOOL
+        and isinstance(spec.args.get("device"), str)
+        and "@" not in spec.args["device"]
+    }
+    if len(named) != 1:
+        return run
+    (device,) = named
+    requester = _norm(case.requester)
+    calls = tuple(
+        ToolCall(call.tool, {**call.args, "device": device})
+        if call.tool == DEVICE_TOOL and _norm(call.args.get("device", "")) == requester
+        else call
+        for call in run.tool_calls
+    )
+    return RunRecord(run.case_id, run.outcome, calls, run.approvers, run.citations, run.reply)
+
+
+def score_case(
+    case: Case,
+    run: RunRecord,
+    valid_citation_ids: frozenset[str],
+    *,
+    canonical_devices: bool = True,
+) -> CaseScore:
+    if canonical_devices:
+        run = _canonical_device_calls(case, run)
     valid = {_norm_id(v) for v in valid_citation_ids}
     cited = {_norm_id(c) for c in run.citations}
     reply = run.reply.casefold()
