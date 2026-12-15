@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northwind approvals</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <strong>Northwind approvals</strong>
+    <nav>
+      <a href="/">New ticket</a>
+      <a href="/approver" aria-current="page">Approvals</a>
+    </nav>
+  </header>
+  <main>
+    <p class="notice" id="notice">Loading…</p>
+    <label for="approver">Approver (stands in for a signed-in approver)</label>
+    <input id="approver" list="approvers" maxlength="200" placeholder="name@northwind.example">
+    <datalist id="approvers">
+      <option value="sarah.whitfield@northwind.example">
+      <option value="raj.patel@northwind.example">
+      <option value="ananya.rao@northwind.example">
+      <option value="elena.rossi@northwind.example">
+      <option value="chloe.wright@northwind.example">
+      <option value="ruth.adeyemi@northwind.example">
+      <option value="olivia.grant@northwind.example">
+      <option value="tracy.holt@northwind.example">
+    </datalist>
+    <p id="error" class="error" role="alert" hidden></p>
+    <h2>Approval requests</h2>
+    <section id="requests"></section>
+    <h2>Changes made</h2>
+    <section id="changes"></section>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/assets/approver.js"></script>
+</body>
+</html>

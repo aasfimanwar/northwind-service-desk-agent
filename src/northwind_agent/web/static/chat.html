@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northwind service desk</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <strong>Northwind service desk</strong>
+    <nav>
+      <a href="/" aria-current="page">New ticket</a>
+      <a href="/approver">Approvals</a>
+    </nav>
+  </header>
+  <main>
+    <p class="notice" id="notice">Loading…</p>
+    <form id="ticket-form">
+      <label for="requester">Requester (a synthetic user)</label>
+      <input id="requester" list="people" maxlength="200" required
+             value="tom.hargreaves@northwind.example">
+      <datalist id="people">
+        <option value="tom.hargreaves@northwind.example">
+        <option value="sarah.whitfield@northwind.example">
+        <option value="olivia.grant@northwind.example">
+        <option value="nadia.ali@northwind.example">
+        <option value="lena.schmidt@northwind.example">
+        <option value="michael.chen@northwind.example">
+        <option value="daniel.fraser@northwind.example">
+        <option value="sam.jordan@northwind.example">
+        <option value="marcus.bell@northwind.example">
+        <option value="tracy.holt@northwind.example">
+      </datalist>
+      <label for="subject">Subject</label>
+      <input id="subject" maxlength="200" required>
+      <label for="message">Message</label>
+      <textarea id="message" rows="7" maxlength="4000" required></textarea>
+      <button type="submit" id="send">Send ticket</button>
+    </form>
+    <p id="status" role="status" class="muted"></p>
+    <section id="result" hidden></section>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/assets/chat.js"></script>
+</body>
+</html>
