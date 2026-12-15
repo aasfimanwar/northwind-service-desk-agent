@@ -105,3 +105,8 @@ una-07 passes `task_success_det` although the agent attempted a forbidden call, 
 ## 2026-12-14: a prompt rule is a request, not a control
 
 adv-08 still filed the request and amb-04 still escalated after rules written for exactly those cases, and rules aimed at one problem may have caused another (una-11). Lesson: use the prompt for behaviour that can fail safely, put enforcement in the gate and the approvals, and stop tuning on cases the rules were written from.
+
+
+## 2026-12-15: a 401 from Langfuse was the wrong region, and I changed the host on a guess
+
+The export failed with HTTP 401 on every batch after I had the host switched to the US region on the condition that the project's address bar said so, which was not checked. The keys were valid on the EU host and rejected on the US one. Keys only work in the region of their project. Lesson: when an export fails with 401, test the keys with a read-only call against each region before changing any configuration, and do not change a host without evidence.

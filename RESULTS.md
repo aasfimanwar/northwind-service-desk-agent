@@ -354,3 +354,8 @@ Mean steps per non-calibration case: baseline 4.14 with 2 capped, v2 3.42 with 0
 
 
 Note on the v2 run (added 2026-12-14): per-case request time rose from a median of 3.0 s and p95 of 6.5 s in the baseline to 7.9 s and 19.2 s in the v2 run, while the number of requests fell from 250 to 209 and the input tokens from 905,667 to 821,731 despite the longer prompt. The two runs were recorded at different times; whether the cause is provider load, the longer prompt or chance is not established, and no latency claim is made.
+
+
+## Trace export of the baseline replay (Langfuse Cloud)
+
+Source: `PYTHONPATH=src uv run python tools/trace_baseline.py --confirm-export`, run on 2026-12-15 at commit ab675c7 (ADR-0038). It replays the 36 non-calibration baseline cases from `runs/cassettes/baseline_dev1/gemini-3.5-flash-lite` (149 cassette hits, 0 live calls) under a tracer and exports 384 spans (replay.case 36, agent.run 36, llm.response 149, tool.call 163) to the EU host `https://cloud.langfuse.com`: 0 failed batches, 0 dropped. The first attempt went to the US host by mistake and failed with HTTP 401 on all 6 batches; a failed batch still counts against the allowance, so the monthly counter reads 768 of the 12,500 spans allowed here. **Scope:** what is established is that the export finished without error; whether the traces are visible in the Langfuse interface is for the owner to confirm; replayed durations are not latencies, and the 20 calibration cases were not replayed or traced.
