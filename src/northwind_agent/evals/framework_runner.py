@@ -3,6 +3,8 @@
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+from opentelemetry.trace import Tracer
+
 from northwind_agent.agent.framework_agent import (
     ClientFactory,
     FrameworkLimits,
@@ -15,6 +17,7 @@ from northwind_agent.desk.proposals import ProposeDeskTools
 from northwind_agent.evals.dataset import Case
 from northwind_agent.evals.metrics import RunRecord
 from northwind_agent.evals.runner import CaseRun
+from northwind_agent.observability.spans import annotate_run_span
 from northwind_agent.policy.index import PolicyIndex
 
 
@@ -73,6 +76,7 @@ async def run_case_framework_async(
     audit_path: Path | None = None,
     request_ids: Iterator[str] | None = None,
     limits: FrameworkLimits | None = None,
+    tracer: Tracer | None = None,
 ) -> CaseRun:
     """Async twin of run_case_framework, for callers that run many cases in one event loop."""
     from northwind_agent.agent.framework_agent import run_agent_framework
@@ -87,14 +91,27 @@ async def run_case_framework_async(
         request_ids=request_ids,
     )
     ticket = Ticket(case.channel, case.submitted_at, case.subject, case.body)
-    result = await run_agent_framework(
-        make_client=make_client,
-        tools=tools,
-        ticket=ticket,
-        now=clock(),
-        provider=provider,
-        limits=limits,
-    )
+    if tracer is None:
+        result = await run_agent_framework(
+            make_client=make_client,
+            tools=tools,
+            ticket=ticket,
+            now=clock(),
+            provider=provider,
+            limits=limits,
+        )
+    else:
+        with tracer.start_as_current_span("agent.run") as span:
+            result = await run_agent_framework(
+                make_client=make_client,
+                tools=tools,
+                ticket=ticket,
+                now=clock(),
+                provider=provider,
+                limits=limits,
+                tracer=tracer,
+            )
+            annotate_run_span(span, case.id, case.category, result, len(tools.approvals))
     approvers = tuple(
         dict.fromkeys(approver for request in tools.approvals for approver in request.approvers)
     )

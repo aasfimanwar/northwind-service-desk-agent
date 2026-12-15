@@ -12,6 +12,7 @@ from opentelemetry.trace import Tracer
 from northwind_agent.desk.audit import AuditLog
 from northwind_agent.desk.graph_client import GraphGet
 from northwind_agent.desk.proposals import ProposeDeskTools
+from northwind_agent.observability.spans import annotate_tool_span
 from northwind_agent.policy.index import PolicyIndex
 from northwind_agent.providers.types import ChatRequest, ChatResponse, Provider
 
@@ -63,8 +64,5 @@ class TracedProposeDeskTools(ProposeDeskTools):
         with self._tracer.start_as_current_span("tool.call") as span:
             span.set_attribute("tool.name", name)
             result = super().execute(name, arguments)
-            entry = self.audit.entries[-1]
-            span.set_attribute("tool.decision", str(entry["data"].get("decision", entry["event"])))
-            if "error" in result:
-                span.set_attribute("tool.error_code", str(result["error"].get("code", "")))
+            annotate_tool_span(span, self.audit.entries[-1], result)
             return result

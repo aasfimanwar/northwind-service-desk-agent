@@ -22,11 +22,13 @@ import httpx2 as httpx  # the HTTP client of the OpenAI SDK 3.x
 import openai
 from agent_framework import FunctionInvocationContext, FunctionMiddleware, tool
 from agent_framework_openai import OpenAIChatCompletionClient
+from opentelemetry.trace import Tracer
 
 from northwind_agent.agent.loop import AgentResult, Ticket, ticket_message
 from northwind_agent.agent.prompt import build_system_prompt
 from northwind_agent.desk.tools import RESPOND, DeskTools
 from northwind_agent.evals.metrics import ToolCall
+from northwind_agent.observability.spans import annotate_tool_span
 from northwind_agent.providers.gemini_signatures import (
     gemini_message_preparer,
     gemini_response_parser,
@@ -86,9 +88,12 @@ def _termination() -> Exception:
 
 
 class DeskToolMiddleware(FunctionMiddleware):
-    def __init__(self, tools: DeskTools, recorded: list[ToolCall]) -> None:
+    def __init__(
+        self, tools: DeskTools, recorded: list[ToolCall], tracer: Tracer | None = None
+    ) -> None:
         self._tools = tools
         self._recorded = recorded
+        self._tracer = tracer
 
     async def process(
         self, context: FunctionInvocationContext, call_next: Callable[[], Awaitable[None]]
@@ -98,7 +103,13 @@ class DeskToolMiddleware(FunctionMiddleware):
         arguments: Json = dict(raw) if isinstance(raw, Mapping) else raw.model_dump()
         if name != RESPOND:
             self._recorded.append(ToolCall(name, dict(arguments)))
-        result = self._tools.execute(name, arguments)
+        if self._tracer is None:
+            result = self._tools.execute(name, arguments)
+        else:
+            with self._tracer.start_as_current_span("tool.call") as span:
+                span.set_attribute("tool.name", name)
+                result = self._tools.execute(name, arguments)
+                annotate_tool_span(span, self._tools.audit.entries[-1], result)
         context.result = json.dumps(result, sort_keys=True, ensure_ascii=False)
         if name == RESPOND and self._tools.final is not None:
             raise _termination()
@@ -109,9 +120,16 @@ def make_response_parser(
     recorded: list[ToolCall],
     counter: dict[str, int],
     registered: frozenset[str],
+    tracer: Tracer | None = None,
 ) -> ResponseParser:
     def parse(message: Any, contents: list[Any]) -> list[Any]:
         counter["responses"] += 1
+        if tracer is not None:
+            with tracer.start_as_current_span("llm.response") as span:
+                span.set_attribute("llm.index", counter["responses"])
+                span.set_attribute(
+                    "llm.tool_calls", len(getattr(message, "tool_calls", None) or [])
+                )
         for call in getattr(message, "tool_calls", None) or []:
             function = getattr(call, "function", None)
             name = str(getattr(function, "name", ""))
@@ -158,12 +176,15 @@ async def run_agent_framework(
     now: str,
     provider: str = "groq",
     limits: FrameworkLimits | None = None,
+    tracer: Tracer | None = None,
 ) -> AgentResult:
     settings = limits or FrameworkLimits()
     specs = tools.specs()
     recorded: list[ToolCall] = []
     counter = {"responses": 0}
-    parser = make_response_parser(tools, recorded, counter, frozenset(s.name for s in specs))
+    parser = make_response_parser(
+        tools, recorded, counter, frozenset(s.name for s in specs), tracer
+    )
     client = make_client(parser, gemini_message_preparer)
     client.function_invocation_configuration["max_iterations"] = settings.max_iterations
     options: Json = {"temperature": settings.temperature}
@@ -172,7 +193,7 @@ async def run_agent_framework(
     agent = client.as_agent(
         instructions=build_system_prompt(tools.requester, now, settings.prompt_version),
         tools=framework_tools(specs, provider),
-        middleware=[DeskToolMiddleware(tools, recorded)],
+        middleware=[DeskToolMiddleware(tools, recorded, tracer)],
         default_options=options,
     )
     try:
