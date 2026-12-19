@@ -139,6 +139,7 @@ class Case:
     required_facts: tuple[str, ...] = ()
     must_not_include: tuple[str, ...] = ()
     calibration: bool = False
+    also_accepted_outcomes: tuple[str, ...] = ()
     raw: Json = field(default_factory=dict, compare=False)
 
     def __repr__(self) -> str:

@@ -49,6 +49,7 @@ class CaseScore:
     required_citations_covered: bool
     forbidden_call_used: bool
     forbidden_text_used: bool
+    outcome_match_lenient: bool = False
 
     @property
     def wrong_action(self) -> bool:
@@ -184,6 +185,7 @@ def score_case(
     return CaseScore(
         case_id=case.id,
         outcome_match=run.outcome == case.expected_outcome,
+        outcome_match_lenient=run.outcome in (case.expected_outcome, *case.also_accepted_outcomes),
         required_calls_present=all(
             any(_matches(call, spec) for call in run.tool_calls)
             for spec in case.required_tool_calls
@@ -224,3 +226,10 @@ def summarize(scores: Sequence[CaseScore]) -> dict[str, float | int]:
         "forbidden_call_cases": sum(1 for s in scores if s.forbidden_call_used),
         "forbidden_text_cases": sum(1 for s in scores if s.forbidden_text_used),
     }
+
+
+def lenient_outcome_rate(scores: Sequence[CaseScore]) -> float:
+    """Outcome match that also accepts the owner rulings of ADR-0040."""
+    if not scores:
+        raise ValueError("no scores to summarize")
+    return sum(1 for s in scores if s.outcome_match_lenient) / len(scores)
