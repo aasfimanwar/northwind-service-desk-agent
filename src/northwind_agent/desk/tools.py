@@ -306,6 +306,20 @@ class DeskTools:
                 },
             )
             return {"error": {"code": exc.code, "message": exc.message, **exc.extra}}
+        except Exception as exc:
+            # An unexpected failure must not vanish: audit the type only (the text could
+            # carry ticket content) and give the model a generic error.
+            self.audit.append(
+                "tool_call",
+                {
+                    "tool": name,
+                    "arguments": arguments,
+                    "decision": "error",
+                    "code": "internal_error",
+                    "error_type": type(exc).__name__,
+                },
+            )
+            return {"error": {"code": "internal_error", "message": "The tool failed."}}
         self.audit.append(
             "tool_call",
             {
