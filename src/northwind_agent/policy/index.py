@@ -7,6 +7,7 @@ cassettes would miss in CI (ADR-0022).
 
 import re
 import sqlite3
+import threading
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -130,7 +131,10 @@ class PolicyIndex:
             if section.section_id in self._sections:
                 raise ValueError(f"duplicate policy section {section.section_id}")
             self._sections[section.section_id] = section
-        self._db = sqlite3.connect(":memory:")
+        # Read-only after construction; the lock serialises queries because the web UI
+        # searches from ticket threads while the index was built in the main thread.
+        self._db = sqlite3.connect(":memory:", check_same_thread=False)
+        self._lock = threading.Lock()
         self._db.execute(
             "CREATE VIRTUAL TABLE docs USING fts5("
             "section_id UNINDEXED, title, body, tokenize = 'porter unicode61')"
@@ -158,8 +162,9 @@ class PolicyIndex:
         if not words or top_k < 1:
             return []
         match = " OR ".join(f'"{word}"' for word in words)
-        rows = self._db.execute(
-            "SELECT section_id FROM docs WHERE docs MATCH ? ORDER BY rank, section_id LIMIT ?",
-            (match, top_k),
-        ).fetchall()
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT section_id FROM docs WHERE docs MATCH ? ORDER BY rank, section_id LIMIT ?",
+                (match, top_k),
+            ).fetchall()
         return [self._sections[row[0]] for row in rows]
