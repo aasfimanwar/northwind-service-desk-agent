@@ -12,8 +12,6 @@ __pycache__/
 # local runs and caches
 runs/*
 !runs/*.json
-# early spike: raw request and reply bodies, still under review
-runs/spike_results.json
 *.sqlite
 
 .quota/

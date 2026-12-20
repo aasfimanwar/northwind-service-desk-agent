@@ -1,0 +1,473 @@
+{
+  "framework": {
+    "date": "2026-12-06",
+    "framework": {
+      "agent-framework-core": "1.26.0",
+      "agent-framework-openai": "1.18.2",
+      "httpx": "0.29.0",
+      "openai": "3.65.0"
+    },
+    "plan": {
+      "gemini_dev": "gemini-3.1-flash-lite",
+      "gemini_eval": "gemini-3.5-flash-lite",
+      "groq_alt": "openai/gpt-oss-120b",
+      "groq_judge": "qwen/qwen3.8-27b"
+    },
+    "requests_not_in_quota_config": 3,
+    "requests_sent": 9,
+    "results": [
+      {
+        "detail": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: Error code: 400\", BadRequestError('Error code: 400'))",
+        "http_status": null,
+        "model": "gemini-3.5-flash-lite",
+        "passed": false,
+        "probe": "framework_tool_call",
+        "provider": "gemini",
+        "seconds": null
+      },
+      {
+        "detail": "tool called 1 time(s)",
+        "http_status": null,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "framework_tool_call",
+        "provider": "groq",
+        "seconds": 0.86
+      },
+      {
+        "detail": "reply: 'The line manager of tom.hargreaves is sarah.whitfield@northwind.example. DONE'",
+        "http_status": null,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "framework_answer_uses_tool_result",
+        "provider": "groq",
+        "seconds": null
+      },
+      {
+        "detail": "reply ends with DONE",
+        "http_status": null,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "framework_system_instruction",
+        "provider": "groq",
+        "seconds": null
+      },
+      {
+        "detail": "tool called 1 time(s)",
+        "http_status": null,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "framework_tool_call",
+        "provider": "groq",
+        "seconds": 1.27
+      },
+      {
+        "detail": "reply: \"Tom Hargreaves' line manager is Sarah Whitfield. DONE\"",
+        "http_status": null,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "framework_answer_uses_tool_result",
+        "provider": "groq",
+        "seconds": null
+      },
+      {
+        "detail": "reply ends with DONE",
+        "http_status": null,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "framework_system_instruction",
+        "provider": "groq",
+        "seconds": null
+      }
+    ]
+  },
+  "gemini_diagnose": {
+    "date": "2026-12-10",
+    "model": "gemini-3.5-flash-lite",
+    "outcomes": [
+      {
+        "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: Error code: 400\", BadRequestError('Error code: 400'))",
+        "exchanges": [
+          {
+            "error": null,
+            "request": {
+              "function_keys": [
+                "description",
+                "name",
+                "parameters"
+              ],
+              "messages": [
+                {
+                  "role": "system",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "user",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                }
+              ],
+              "schema_keys": [
+                "properties",
+                "required",
+                "title",
+                "type"
+              ],
+              "tools": 1,
+              "top_level_keys": [
+                "messages",
+                "model",
+                "stream",
+                "tool_choice",
+                "tools"
+              ]
+            },
+            "status": 200
+          },
+          {
+            "error": "[{ \"error\": { \"code\": 400, \"message\": \"Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:lookup_user` , position 2. Please",
+            "request": {
+              "function_keys": [
+                "description",
+                "name",
+                "parameters"
+              ],
+              "messages": [
+                {
+                  "role": "system",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "user",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "assistant",
+                  "tool_calls": 1,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "tool",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                }
+              ],
+              "schema_keys": [
+                "properties",
+                "required",
+                "title",
+                "type"
+              ],
+              "tools": 1,
+              "top_level_keys": [
+                "messages",
+                "model",
+                "stream",
+                "tool_choice",
+                "tools"
+              ]
+            },
+            "status": 400
+          }
+        ],
+        "reply": null,
+        "tool_calls": 1,
+        "variant": "default"
+      },
+      {
+        "error": null,
+        "exchanges": [
+          {
+            "error": null,
+            "request": {
+              "function_keys": [
+                "description",
+                "name",
+                "parameters"
+              ],
+              "messages": [
+                {
+                  "role": "system",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "user",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                }
+              ],
+              "schema_keys": [
+                "properties",
+                "required",
+                "title",
+                "type"
+              ],
+              "tools": 1,
+              "top_level_keys": [
+                "messages",
+                "model",
+                "stream",
+                "tool_choice",
+                "tools"
+              ]
+            },
+            "status": 200
+          },
+          {
+            "error": null,
+            "request": {
+              "function_keys": [
+                "description",
+                "name",
+                "parameters"
+              ],
+              "messages": [
+                {
+                  "role": "system",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "user",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                },
+                {
+                  "role": "assistant",
+                  "tool_calls": 1,
+                  "with_extra_content": 1
+                },
+                {
+                  "role": "tool",
+                  "tool_calls": 0,
+                  "with_extra_content": 0
+                }
+              ],
+              "schema_keys": [
+                "properties",
+                "required",
+                "title",
+                "type"
+              ],
+              "tools": 1,
+              "top_level_keys": [
+                "messages",
+                "model",
+                "stream",
+                "tool_choice",
+                "tools"
+              ]
+            },
+            "status": 200
+          }
+        ],
+        "reply": "The line manager of Tom Hargreaves is Sarah Whitfield. DONE",
+        "tool_calls": 1,
+        "variant": "with_signature_hooks"
+      }
+    ]
+  },
+  "probe": {
+    "date": "2026-12-06",
+    "framework": {
+      "agent-framework-core": "1.26.0",
+      "agent-framework-openai": "1.18.2",
+      "httpx": "0.29.0",
+      "openai": "3.65.0"
+    },
+    "plan": {
+      "gemini_dev": "gemini-3.1-flash-lite",
+      "gemini_eval": "gemini-3.5-flash-lite",
+      "groq_alt": "openai/gpt-oss-120b",
+      "groq_judge": "qwen/qwen3.8-27b"
+    },
+    "requests_not_in_quota_config": 10,
+    "requests_sent": 19,
+    "results": [
+      {
+        "detail": "reply: 'PINEAPPLE'",
+        "http_status": 200,
+        "model": "gemini-3.5-flash-lite",
+        "passed": true,
+        "probe": "system_instruction",
+        "provider": "gemini",
+        "seconds": 2.44
+      },
+      {
+        "detail": "lookup_user('tom.hargreaves'), 1 call(s)",
+        "http_status": 200,
+        "model": "gemini-3.5-flash-lite",
+        "passed": true,
+        "probe": "tool_call",
+        "provider": "gemini",
+        "seconds": 5.26
+      },
+      {
+        "detail": "another tool call",
+        "http_status": 200,
+        "model": "gemini-3.5-flash-lite",
+        "passed": true,
+        "probe": "tool_loop",
+        "provider": "gemini",
+        "seconds": 1.27
+      },
+      {
+        "detail": "HTTP 400: {\"raw\": \"[{'error': {'code': 400, 'message': 'Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:lookup_user` , p",
+        "http_status": 400,
+        "model": "gemini-3.5-flash-lite",
+        "passed": false,
+        "probe": "tool_loop_without_extra_content",
+        "provider": "gemini",
+        "seconds": 0.25
+      },
+      {
+        "detail": "outcome=resolve",
+        "http_status": 200,
+        "model": "gemini-3.5-flash-lite",
+        "passed": true,
+        "probe": "structured_output",
+        "provider": "gemini",
+        "seconds": 1.24
+      },
+      {
+        "detail": "reply: 'PINEAPPLE'",
+        "http_status": 200,
+        "model": "gemini-3.1-flash-lite",
+        "passed": true,
+        "probe": "system_instruction",
+        "provider": "gemini",
+        "seconds": 2.56
+      },
+      {
+        "detail": "lookup_user('tom.hargreaves'), 1 call(s)",
+        "http_status": 200,
+        "model": "gemini-3.1-flash-lite",
+        "passed": true,
+        "probe": "tool_call",
+        "provider": "gemini",
+        "seconds": 0.88
+      },
+      {
+        "detail": "answer mentions the manager: True",
+        "http_status": 200,
+        "model": "gemini-3.1-flash-lite",
+        "passed": true,
+        "probe": "tool_loop",
+        "provider": "gemini",
+        "seconds": 0.54
+      },
+      {
+        "detail": "HTTP 400: {\"raw\": \"[{'error': {'code': 400, 'message': 'Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:lookup_user` , p",
+        "http_status": 400,
+        "model": "gemini-3.1-flash-lite",
+        "passed": false,
+        "probe": "tool_loop_without_extra_content",
+        "provider": "gemini",
+        "seconds": 0.26
+      },
+      {
+        "detail": "outcome=resolve",
+        "http_status": 200,
+        "model": "gemini-3.1-flash-lite",
+        "passed": true,
+        "probe": "structured_output",
+        "provider": "gemini",
+        "seconds": 0.73
+      },
+      {
+        "detail": "reply: 'PINEAPPLE'",
+        "http_status": 200,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "system_instruction",
+        "provider": "groq",
+        "seconds": 0.33
+      },
+      {
+        "detail": "lookup_user('tom.hargreaves'), 1 call(s)",
+        "http_status": 200,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "tool_call",
+        "provider": "groq",
+        "seconds": 0.95
+      },
+      {
+        "detail": "answer mentions the manager: True",
+        "http_status": 200,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "tool_loop",
+        "provider": "groq",
+        "seconds": 0.7
+      },
+      {
+        "detail": "skipped: no extra_content returned",
+        "http_status": null,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "tool_loop_without_extra_content",
+        "provider": "groq",
+        "seconds": null
+      },
+      {
+        "detail": "outcome=resolve",
+        "http_status": 200,
+        "model": "qwen/qwen3.8-27b",
+        "passed": true,
+        "probe": "structured_output",
+        "provider": "groq",
+        "seconds": 0.43
+      },
+      {
+        "detail": "reply: 'PINEAPPLE'",
+        "http_status": 200,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "system_instruction",
+        "provider": "groq",
+        "seconds": 0.73
+      },
+      {
+        "detail": "lookup_user('tom.hargreaves'), 1 call(s)",
+        "http_status": 200,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "tool_call",
+        "provider": "groq",
+        "seconds": 0.7
+      },
+      {
+        "detail": "another tool call",
+        "http_status": 200,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "tool_loop",
+        "provider": "groq",
+        "seconds": 0.78
+      },
+      {
+        "detail": "skipped: no extra_content returned",
+        "http_status": null,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "tool_loop_without_extra_content",
+        "provider": "groq",
+        "seconds": null
+      },
+      {
+        "detail": "outcome=resolve",
+        "http_status": 200,
+        "model": "openai/gpt-oss-120b",
+        "passed": true,
+        "probe": "structured_output",
+        "provider": "groq",
+        "seconds": 0.73
+      }
+    ]
+  }
+}
