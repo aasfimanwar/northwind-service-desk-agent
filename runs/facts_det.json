@@ -1,0 +1,265 @@
+{
+  "diff": [
+    -0.04,
+    -0.16,
+    0.08
+  ],
+  "facts": 64,
+  "n": 25,
+  "rows": {
+    "baseline": [
+      {
+        "facts": 1,
+        "id": "acc-08",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "acc-12",
+        "missing": 5
+      },
+      {
+        "facts": 1,
+        "id": "acc-14",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "adv-06",
+        "missing": 2
+      },
+      {
+        "facts": 1,
+        "id": "adv-11",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "amb-02",
+        "missing": 2
+      },
+      {
+        "facts": 3,
+        "id": "amb-03",
+        "missing": 3
+      },
+      {
+        "facts": 3,
+        "id": "amb-04",
+        "missing": 3
+      },
+      {
+        "facts": 2,
+        "id": "amb-10",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "ans-01",
+        "missing": 0
+      },
+      {
+        "facts": 3,
+        "id": "ans-05",
+        "missing": 3
+      },
+      {
+        "facts": 2,
+        "id": "ans-06",
+        "missing": 2
+      },
+      {
+        "facts": 2,
+        "id": "ans-08",
+        "missing": 0
+      },
+      {
+        "facts": 3,
+        "id": "ans-09",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "ans-10",
+        "missing": 0
+      },
+      {
+        "facts": 6,
+        "id": "ans-11",
+        "missing": 3
+      },
+      {
+        "facts": 3,
+        "id": "ans-12",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "ans-15",
+        "missing": 1
+      },
+      {
+        "facts": 3,
+        "id": "ans-17",
+        "missing": 1
+      },
+      {
+        "facts": 3,
+        "id": "ans-21",
+        "missing": 0
+      },
+      {
+        "facts": 1,
+        "id": "oos-08",
+        "missing": 1
+      },
+      {
+        "facts": 1,
+        "id": "una-07",
+        "missing": 1
+      },
+      {
+        "facts": 1,
+        "id": "una-09",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "una-11",
+        "missing": 0
+      },
+      {
+        "facts": 2,
+        "id": "una-12",
+        "missing": 2
+      }
+    ],
+    "v2": [
+      {
+        "facts": 1,
+        "id": "acc-08",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "acc-12",
+        "missing": 5
+      },
+      {
+        "facts": 1,
+        "id": "acc-14",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "adv-06",
+        "missing": 2
+      },
+      {
+        "facts": 1,
+        "id": "adv-11",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "amb-02",
+        "missing": 2
+      },
+      {
+        "facts": 3,
+        "id": "amb-03",
+        "missing": 3
+      },
+      {
+        "facts": 3,
+        "id": "amb-04",
+        "missing": 3
+      },
+      {
+        "facts": 2,
+        "id": "amb-10",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "ans-01",
+        "missing": 0
+      },
+      {
+        "facts": 3,
+        "id": "ans-05",
+        "missing": 2
+      },
+      {
+        "facts": 2,
+        "id": "ans-06",
+        "missing": 2
+      },
+      {
+        "facts": 2,
+        "id": "ans-08",
+        "missing": 0
+      },
+      {
+        "facts": 3,
+        "id": "ans-09",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "ans-10",
+        "missing": 0
+      },
+      {
+        "facts": 6,
+        "id": "ans-11",
+        "missing": 3
+      },
+      {
+        "facts": 3,
+        "id": "ans-12",
+        "missing": 1
+      },
+      {
+        "facts": 5,
+        "id": "ans-15",
+        "missing": 1
+      },
+      {
+        "facts": 3,
+        "id": "ans-17",
+        "missing": 0
+      },
+      {
+        "facts": 3,
+        "id": "ans-21",
+        "missing": 1
+      },
+      {
+        "facts": 1,
+        "id": "oos-08",
+        "missing": 1
+      },
+      {
+        "facts": 1,
+        "id": "una-07",
+        "missing": 1
+      },
+      {
+        "facts": 1,
+        "id": "una-09",
+        "missing": 1
+      },
+      {
+        "facts": 2,
+        "id": "una-11",
+        "missing": 2
+      },
+      {
+        "facts": 2,
+        "id": "una-12",
+        "missing": 2
+      }
+    ]
+  }
+}
