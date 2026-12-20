@@ -62,7 +62,7 @@ Prompt v2 against the baseline, on the 36 non-calibration cases (same scorer on 
 | Task success det, strict | 26/36 | 31/36 | +0.14 (+0.03 to +0.25) |
 | Cases with a wrong action | 2/36 | 2/36 | +0.00 (-0.08 to +0.08) |
 
-The v2 rules were written from failures in these same cases, so the gain is optimistic and not a held-out result. v2 did not reduce wrong actions. A model judge for required facts, groundedness and citation support exists but is not calibrated against a human, so no judge figure is a headline result.
+The v2 rules were written from failures in these same cases, so the gain is optimistic and not a held-out result. v2 did not reduce wrong actions. A model judge for required facts, groundedness and citation support exists. Its all-facts-present verdict matched the owner's blind grades on 20 of 20 sampled replies (a stratified sample, not an accuracy rate); the groundedness and citation-support verdicts are not calibrated. No judge figure is a headline result.
 
 ## Known limitations
 

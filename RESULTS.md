@@ -430,6 +430,15 @@ Limits:
 - The number of cited sections differs between runs (48 and 55), so citation-support counts are not a like-for-like comparison of quality.
 - 25 non-calibration DEV cases with required facts, one run per case, one judge pass, unreviewed draft cases, unlocked split.
 
+## Judge calibration, required facts present (20 non-calibration replies, owner's blind grades)
+
+- Command: `PYTHONPATH=src uv run python tools/judge_calibration_score.py`; commit 3e2c695; output `runs/judge_calibration_agreement.json` (counts and rates only). The sheet was built by `tools/judge_calibration_make.py` (0 live requests, seed `northwind-judge-calibration-v1`).
+- Question graded: does the reply state all the required facts, in any wording. Judge verdict matched: `parse_ok` and `facts_present == facts_total`.
+- Sample: 20 of the 50 judged replies with required facts, 10 where the judge said all present and 10 where it said not all. The owner graded without seeing the judge's verdicts.
+- Table: judge yes and owner yes 10; judge yes and owner no 0; judge no and owner yes 0; judge no and owner no 10.
+- Agreement when the judge says all present: 10/10 (Wilson 95% 0.72 to 1.00). When it says not all present: 10/10 (0.72 to 1.00). Overall: 20/20 (0.84 to 1.00), sample only.
+- Limits: stratified by the judge's verdict, so this is not an accuracy rate and there is no kappa; one question only (unsupported claims and citation support are not calibrated); one grader who is the project owner, one pass; unreviewed draft cases; distinctness of the 20 cases not checked.
+
 ## Observed limitations (non-calibration cases and the manual UI run; no prompt change made)
 
 Nothing in this section is a new measurement. Each item is taken from a recorded run or ADR, and none was fixed by tuning the prompt on DEV (ADR-0037). Calibration cases were not examined here.

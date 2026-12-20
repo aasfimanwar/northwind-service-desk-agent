@@ -1,0 +1,40 @@
+{
+  "judge_model": "gemini-3.1-flash-lite",
+  "n": 20,
+  "overall_agreement": {
+    "agree": 20,
+    "n": 20,
+    "rate": 1.0,
+    "wilson95": [
+      0.8388698745050667,
+      1.0
+    ]
+  },
+  "per_stratum": 10,
+  "question": "the reply states all required facts, in any wording",
+  "seed": "northwind-judge-calibration-v1",
+  "table": {
+    "judge_no_human_no": 10,
+    "judge_no_human_yes": 0,
+    "judge_yes_human_no": 0,
+    "judge_yes_human_yes": 10
+  },
+  "when_judge_says_all_present": {
+    "agree": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+      0.7224598312333834,
+      1.0
+    ]
+  },
+  "when_judge_says_not_all": {
+    "agree": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+      0.7224598312333834,
+      1.0
+    ]
+  }
+}
