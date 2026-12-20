@@ -384,3 +384,21 @@ Limits:
 - Task success det ignores wrong actions; the wrong-action row must be read beside it. The wrong-action count did not fall.
 - The bootstrap is a plain paired percentile bootstrap (10,000 resamples, seed 0) written for this tool, not the code in `evals/compare.py`. The strict rows agree with the earlier `compare_runs.py` figures in the third handoff.
 - Deterministic metrics only; no judge-checked facts, groundedness or citation support yet.
+
+## Deterministic required-facts check, baseline and v2 (non-calibration cases)
+
+Command: `PYTHONPATH=src uv run python tools/facts_det.py`. Commit 56e1d5f. Output file: `runs/facts_det.json` (counts only, no reply text).
+
+Replay only: 0 live calls for both runs; `.quota/usage.json` unchanged. A required fact counts as present when its text, after casefolding, whitespace folding and removal of thousands commas, appears in the reply. This is a text match, not a judge: a correct reply that words a fact differently counts as a miss, so the figures are lower bounds.
+
+| Measure (n = 25 cases with required facts, 64 facts) | Baseline | v2 |
+|---|---|---|
+| Cases with all required facts present | 5/25 | 4/25 |
+| Required facts present | 28/64 | 27/64 |
+
+v2 minus baseline, cases with all facts present: -0.04 (-0.16 to +0.08), paired bootstrap (10,000 resamples, seed 0, the plain percentile bootstrap used in `tools/rescore_strict_lenient.py`). The interval includes zero.
+
+Limits:
+- 25 of the 36 non-calibration DEV cases have required facts; the 20 calibration cases are skipped entirely.
+- The required facts are mostly short phrases, so many misses may be paraphrases. The replies were not read, so the split between paraphrase and real omission is not established. A judge is needed before any required-facts claim.
+- One run per case, unreviewed draft cases, unlocked split.
