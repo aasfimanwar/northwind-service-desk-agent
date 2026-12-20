@@ -402,3 +402,30 @@ Limits:
 - 25 of the 36 non-calibration DEV cases have required facts; the 20 calibration cases are skipped entirely.
 - The required facts are mostly short phrases, so many misses may be paraphrases. The replies were not read, so the split between paraphrase and real omission is not established. A judge is needed before any required-facts claim.
 - One run per case, unreviewed draft cases, unlocked split.
+
+## Model judge, required facts, unsupported claims and citation support (non-calibration cases)
+
+Command: `PYTHONPATH=src uv run python tools/judge_run.py --confirm-spend` (after a 4-request `--limit 4` test). Commit 83f9fac. Output file: `runs/judge_dev.json` (counts only: no ticket text, reply text or quotes). Design: ADR-0041.
+
+Judge model `gemini-3.1-flash-lite`, temperature 0, one request per (case, run). 65 requests, 61 live and 4 replayed from the cassette; the quota file rose from 4 to 65 requests for that model on 2026-12-20. Agent replies came from the existing cassettes (replay only). The 20 calibration cases were skipped entirely. A positive verdict counts only if its quote is found in the reply (facts) or in the section text (citations); otherwise it is reported as unverified.
+
+| Measure | Baseline | v2 |
+|---|---|---|
+| Judge requests (cases with required facts or a found citation) | 32 | 33 |
+| Parse failures | 0 | 0 |
+| Required facts present (64 facts, 25 cases) | 46/64 | 45/64 |
+| Facts marked present but quote not found | 0 | 0 |
+| Cases with all required facts present (n = 25) | 14/25 | 13/25 |
+| Unsupported claims flagged (cases with at least one) | 7 (6) | 7 (6) |
+| Cited sections judged as supporting the reply | 35/48 | 35/55 |
+| Citations marked supporting but quote not found | 8 | 3 |
+
+v2 minus baseline, cases with all facts present: -0.04 (-0.20 to +0.12), paired bootstrap (10,000 resamples, seed 0). The interval includes zero. The deterministic text match on the same cases gave 5/25 and 4/25 (-0.04, -0.16 to +0.08).
+
+Limits:
+- The judge is the same vendor and family as the agent, so self-preference is possible.
+- It does not see tool results, so groundedness is checked against the cited policy sections only; claims taken from tool results cannot be verified.
+- Not calibrated against a human: the owner's 20 blind labels record the right answer to each ticket, not a judgement of a reply. The quote check shows a quote occurs in the reply or section, not that it states the fact or supports the claim.
+- The flagged unsupported claims and the low citation-support scores were not read or reviewed, so they may include false positives and a strict judge.
+- The number of cited sections differs between runs (48 and 55), so citation-support counts are not a like-for-like comparison of quality.
+- 25 non-calibration DEV cases with required facts, one run per case, one judge pass, unreviewed draft cases, unlocked split.
