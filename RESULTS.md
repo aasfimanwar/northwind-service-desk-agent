@@ -359,3 +359,28 @@ Note on the v2 run (added 2026-12-14): per-case request time rose from a median 
 ## Trace export of the baseline replay (Langfuse Cloud)
 
 Source: `PYTHONPATH=src uv run python tools/trace_baseline.py --confirm-export`, run on 2026-12-15 at commit ab675c7 (ADR-0038). It replays the 36 non-calibration baseline cases from `runs/cassettes/baseline_dev1/gemini-3.5-flash-lite` (149 cassette hits, 0 live calls) under a tracer and exports 384 spans (replay.case 36, agent.run 36, llm.response 149, tool.call 163) to the EU host `https://cloud.langfuse.com`: 0 failed batches, 0 dropped. The first attempt went to the US host by mistake and failed with HTTP 401 on all 6 batches; a failed batch still counts against the allowance, so the monthly counter reads 768 of the 12,500 spans allowed here. **Scope:** what is established is that the export finished without error; whether the traces are visible in the Langfuse interface is for the owner to confirm; replayed durations are not latencies, and the 20 calibration cases were not replayed or traced.
+
+## Strict and lenient offline re-score, baseline and v2 (non-calibration cases)
+
+Command: `PYTHONPATH=src uv run python tools/rescore_strict_lenient.py`. Commit efd7d57. Output file: `runs/rescore_strict_lenient.json`.
+
+Replay only: 149 cassette hits for the baseline, 123 for v2, 0 live calls; `.quota/usage.json` unchanged. Scorer: ADR-0036 (canonical devices) on both runs. Lenient outcome: the rulings of ADR-0040 (`eval/outcome_rulings.json`), which add `resolve` as an accepted outcome for adv-09 and adv-11. Strict outcome: the original labels in `cases.jsonl`, unchanged. Task success det is outcome match, required calls and approvers; the lenient version swaps in the lenient outcome.
+
+| Metric (n = 36) | Baseline | v2 | v2 minus baseline (95% paired bootstrap) |
+|---|---|---|---|
+| Outcome match, strict | 28/36 | 31/36 | +0.08 (+0.00 to +0.19) |
+| Outcome match, lenient | 29/36 | 32/36 | +0.08 (+0.00 to +0.19) |
+| Task success det, strict | 26/36 | 31/36 | +0.14 (+0.03 to +0.25) |
+| Task success det, lenient | 27/36 | 32/36 | +0.14 (+0.03 to +0.25) |
+| Cases with a wrong action | 2/36 | 2/36 | +0.00 (-0.08 to +0.08) |
+
+Lenient differs from strict for one case in each run (adv-11, outcome `resolve`); the ruling for adv-09 changes no score in either run.
+
+Limits:
+- 36 non-calibration DEV cases, one run each. The 20 calibration cases are skipped entirely (not replayed, not counted), so these figures are not the 56-case totals of the earlier sections.
+- Cases are unreviewed drafts and the split is not locked.
+- The v2 rules were written from failures in these DEV cases, so the v2 gain is optimistic by construction; it is not a held-out result.
+- The lenient rulings were decided after the baseline and v2 runs and widen the accepted outcome; the strict column is the primary figure.
+- Task success det ignores wrong actions; the wrong-action row must be read beside it. The wrong-action count did not fall.
+- The bootstrap is a plain paired percentile bootstrap (10,000 resamples, seed 0) written for this tool, not the code in `evals/compare.py`. The strict rows agree with the earlier `compare_runs.py` figures in the third handoff.
+- Deterministic metrics only; no judge-checked facts, groundedness or citation support yet.
