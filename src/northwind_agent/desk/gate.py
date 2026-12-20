@@ -177,6 +177,7 @@ def decide_group_add(
     end_date: str | None,
     justification: str | None,
     today: date,
+    already_member: bool = False,
 ) -> Decision:
     if "privileged" in group.name.casefold():
         return _deny(
@@ -247,6 +248,11 @@ def decide_group_add(
             "A required approver is the person receiving the access, and no one may approve "
             "their own access (POL-ACC-4.4). The policy does not say who approves instead.",
             ("POL-ACC-4.4",),
+        )
+    if already_member:
+        return _deny(
+            "already_member",
+            "The person is already a member of this group, so there is nothing to request.",
         )
     notes: list[str] = []
     if len(approvers) < len(roles):

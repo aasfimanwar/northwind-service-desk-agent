@@ -69,6 +69,22 @@ def add(**kw: Any) -> Decision:
 
 
 # ---- group access --------------------------------------------------------------------------
+def test_existing_member_is_denied_after_the_other_checks() -> None:
+    decision = add(already_member=True)
+    assert not decision.allowed
+    assert decision.code == "already_member"
+    assert decision.approvers == ()
+
+
+def test_other_denials_come_before_the_membership_denial() -> None:
+    decision = add(already_member=True, justification=None)
+    assert decision.code == "justification_required"
+
+
+def test_a_non_member_is_not_affected_by_the_membership_flag() -> None:
+    assert add(already_member=False).allowed
+
+
 def test_internal_group_needs_the_owner_only() -> None:
     decision = add()
     assert decision.allowed

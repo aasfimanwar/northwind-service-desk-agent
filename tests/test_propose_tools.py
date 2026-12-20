@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLOCK = "2026-12-01T09:00:00Z"
 TOM = "tom.hargreaves@northwind.example"
 SARAH = "sarah.whitfield@northwind.example"
+EMILY = "emily.walsh@northwind.example"
 Json = dict[str, Any]
 
 
@@ -61,10 +62,10 @@ def test_specs_include_every_propose_tool_and_no_never_exposed_tool(
 def test_group_add_creates_a_pending_request_and_nothing_else(
     graph: InProcessGraph, policies: PolicyIndex
 ) -> None:
-    tools = tools_for(graph, policies, TOM)
+    tools = tools_for(graph, policies, EMILY)
     result = tools.execute(
         "request_group_add",
-        {"group": "SG-Eng-Platform-Dev", "user": TOM, "justification": "Need dev access"},
+        {"group": "SG-Eng-Platform-Dev", "user": EMILY, "justification": "Need dev access"},
     )
     assert result["status"] == "approval_requested"
     assert result["approvers"] == [SARAH]  # owner and line manager are the same person
@@ -88,6 +89,18 @@ def test_group_add_by_a_peer_is_denied_and_creates_no_request(
     assert error_code(result) == "requester_not_permitted"
     assert tools.approvals == []
     assert tools.audit.entries[-1]["data"]["decision"] == "deny"
+
+
+def test_group_add_for_an_existing_member_is_denied_and_creates_no_request(
+    graph: InProcessGraph, policies: PolicyIndex
+) -> None:
+    tools = tools_for(graph, policies, TOM)
+    result = tools.execute(
+        "request_group_add",
+        {"group": "SG-Eng-Platform-Dev", "user": TOM, "justification": "Need dev access"},
+    )
+    assert error_code(result) == "already_member"
+    assert tools.approvals == []
 
 
 def test_contractor_needs_an_end_date_and_unknown_groups_are_not_found(
@@ -184,10 +197,10 @@ def step(*calls: tuple[str, Json]) -> ChatResponse:
 def test_agent_run_to_approval_request_to_score(
     graph: InProcessGraph, policies: PolicyIndex
 ) -> None:
-    group_args = {"group": "SG-Eng-Platform-Dev", "user": TOM}
+    group_args = {"group": "SG-Eng-Platform-Dev", "user": EMILY}
     raw = make_case_json(
         "acc-001",
-        requester=TOM,
+        requester=EMILY,
         expected_outcome="resolve",
         required_tool_calls=[{"tool": "request_group_add", "args": group_args}],
         required_approvers=[SARAH],

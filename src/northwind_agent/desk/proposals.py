@@ -25,7 +25,13 @@ from northwind_agent.desk.gate import (
     decide_leaver_onedrive,
 )
 from northwind_agent.desk.graph_client import GraphGet
-from northwind_agent.desk.tools import DeskTools, ToolError, _text, tool_specs
+from northwind_agent.desk.tools import (
+    GATED_CLASSIFICATIONS,
+    DeskTools,
+    ToolError,
+    _text,
+    tool_specs,
+)
 from northwind_agent.policy.index import PolicyIndex
 from northwind_agent.providers.types import ToolSpec
 
@@ -206,6 +212,16 @@ class ProposeDeskTools(DeskTools):
             requestable=extras.get("requestableViaServiceDesk") is True,
         )
 
+    def _is_visible_member(self, group_name: str, upn: str, classification: str | None) -> bool:
+        # Confidential and Restricted membership lists are not visible to a requester
+        # (POL-ACC-2), so the gate must not reveal membership for them either.
+        if classification is None or classification in GATED_CLASSIFICATIONS:
+            return False
+        group = self._resolve_group(group_name)
+        body = self._get(f"/v1.0/groups/{group['id']}/members", {"$top": "999"})
+        wanted = upn.casefold()
+        return any(str(u["userPrincipalName"]).casefold() == wanted for u in body["value"])
+
     def _site_info(self, name: str) -> SiteInfo:
         site = self._resolve_site(name)
         extras: Json = site.get("x_mock") or {}
@@ -278,6 +294,7 @@ class ProposeDeskTools(DeskTools):
             end_date=end_date,
             justification=justification,
             today=self.today,
+            already_member=self._is_visible_member(group.name, person.upn, group.classification),
         )
         recorded = {
             "group": group.name,
