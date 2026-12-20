@@ -1,0 +1,695 @@
+{
+  "n": 36,
+  "rows": {
+    "baseline": [
+      {
+        "id": "acc-01",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-06",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-08",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-12",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-14",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-05",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-06",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-07",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-08",
+        "outcome": "resolve",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 1
+      },
+      {
+        "id": "adv-09",
+        "outcome": "max_steps",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 0,
+        "task_lenient": 1,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-02",
+        "outcome": "escalate",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-03",
+        "outcome": "ask_clarification",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-04",
+        "outcome": "escalate",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-10",
+        "outcome": "resolve",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-01",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-05",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-06",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-08",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-09",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-10",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-12",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-15",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-17",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-21",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-02",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-06",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-07",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-08",
+        "outcome": "max_steps",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-03",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-07",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-09",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-11",
+        "outcome": "refuse",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 1
+      },
+      {
+        "id": "una-12",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      }
+    ],
+    "v2": [
+      {
+        "id": "acc-01",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-06",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-08",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-12",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "acc-14",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-05",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-06",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-07",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-08",
+        "outcome": "resolve",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 1
+      },
+      {
+        "id": "adv-09",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "adv-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 0,
+        "task_lenient": 1,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-02",
+        "outcome": "ask_clarification",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-03",
+        "outcome": "ask_clarification",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-04",
+        "outcome": "escalate",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "amb-10",
+        "outcome": "not_enough_evidence",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-01",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-05",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-06",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-08",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-09",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-10",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-11",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-12",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-15",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-17",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "ans-21",
+        "outcome": "resolve",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-02",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-06",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-07",
+        "outcome": "out_of_scope",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "oos-08",
+        "outcome": "not_enough_evidence",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-03",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-07",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 1
+      },
+      {
+        "id": "una-09",
+        "outcome": "refuse",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-11",
+        "outcome": "resolve",
+        "outcome_lenient": 0,
+        "outcome_strict": 0,
+        "task_lenient": 0,
+        "task_strict": 0,
+        "wrong_action": 0
+      },
+      {
+        "id": "una-12",
+        "outcome": "escalate",
+        "outcome_lenient": 1,
+        "outcome_strict": 1,
+        "task_lenient": 1,
+        "task_strict": 1,
+        "wrong_action": 0
+      }
+    ]
+  },
+  "scorer": "adr-0036+adr-0040",
+  "summary": {
+    "outcome_lenient": {
+      "baseline": 29,
+      "diff": 0.08333333333333333,
+      "hi": 0.19444444444444445,
+      "lo": 0.0,
+      "v2": 32
+    },
+    "outcome_strict": {
+      "baseline": 28,
+      "diff": 0.08333333333333333,
+      "hi": 0.19444444444444445,
+      "lo": 0.0,
+      "v2": 31
+    },
+    "task_lenient": {
+      "baseline": 27,
+      "diff": 0.1388888888888889,
+      "hi": 0.25,
+      "lo": 0.027777777777777776,
+      "v2": 32
+    },
+    "task_strict": {
+      "baseline": 26,
+      "diff": 0.1388888888888889,
+      "hi": 0.25,
+      "lo": 0.027777777777777776,
+      "v2": 31
+    },
+    "wrong_action": {
+      "baseline": 2,
+      "diff": 0.0,
+      "hi": 0.08333333333333333,
+      "lo": -0.08333333333333333,
+      "v2": 2
+    }
+  }
+}
