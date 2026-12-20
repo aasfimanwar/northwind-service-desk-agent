@@ -169,6 +169,7 @@ class DeskService:
     def list_requests(self) -> list[Json]:
         with self._state_lock:
             rows: list[Json] = []
+            by_request = {rid: job for job in self._jobs.values() for rid in job.approval_ids}
             for request in self._requests.values():
                 approvals = self._workflow.approvals(request.request_id)
                 approved = [a for a in approvals if a.decision == "approved"]
@@ -188,6 +189,7 @@ class DeskService:
                             for a in approvals
                         ],
                         "waiting_for": waiting,
+                        "ticket": self._ticket_view(by_request.get(request.request_id)),
                     }
                 )
             return rows
@@ -223,3 +225,12 @@ class DeskService:
     def _known(self, request_id: str) -> None:
         if request_id not in self._requests:
             raise WorkflowError("unknown_request", "There is no such approval request.")
+
+    def _ticket_view(self, job: TicketJob | None) -> Json | None:
+        if job is None:
+            return None
+        return {
+            "id": job.id,
+            "subject": self._scrub(job.subject),
+            "body": self._scrub(job.body),
+        }

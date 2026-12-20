@@ -190,3 +190,28 @@ def test_unknown_request_and_ticket_are_404(policies: PolicyIndex) -> None:
         client.post("/api/approvals/APR-9999/approve", json={"approver": SARAH}).status_code == 404
     )
     assert client.get("/api/tickets/T-9999").status_code == 404
+
+
+def test_an_approval_row_carries_the_ticket_that_produced_it(policies: PolicyIndex) -> None:
+    client = make_client(policies)
+    job = submit(client)
+    (request,) = client.get("/api/approvals").json()
+    assert request["ticket"] == {"id": job["id"], "subject": "Access", "body": "Please add me."}
+
+
+def test_the_ticket_is_not_part_of_the_recorded_approval_request() -> None:
+    request = ApprovalRequest(
+        request_id="APR-0001",
+        action="request_group_add",
+        arguments={"group": "SG-Eng-Platform-Dev", "user": TOM},
+        requested_by=TOM,
+        approvers=(SARAH,),
+        policy_sections=("POL-ACC-4.2",),
+    )
+    assert "ticket" not in request.to_json()
+
+
+def test_the_approver_page_labels_an_agent_written_justification(policies: PolicyIndex) -> None:
+    script = make_client(policies).get("/assets/approver.js").text
+    assert "not checked against the ticket" in script
+    assert "r.ticket" in script

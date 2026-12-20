@@ -75,7 +75,15 @@ function renderRequest(r) {
   const head = el("h3", r.request_id + " · " + r.action);
   head.append(el("span", r.status, "badge " + r.status));
   card.append(head, el("p", "Requested by " + r.requested_by, "muted"));
+  if (r.ticket) {
+    card.append(el("p", "Ticket " + r.ticket.id + ": " + r.ticket.subject));
+    card.append(el("pre", r.ticket.body, "ticket"));
+  }
   card.append(table(Object.entries(r.arguments)));
+  if (r.arguments.justification) {
+    const warn = "The justification was written by the agent and is not checked against the ticket.";
+    card.append(el("p", warn, "muted"));
+  }
   const need = r.approvers.map(
     (a) => a + (r.waiting_for.includes(a) ? " (waiting)" : " (approved)")
   );
