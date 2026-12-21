@@ -439,6 +439,15 @@ Limits:
 - Agreement when the judge says all present: 10/10 (Wilson 95% 0.72 to 1.00). When it says not all present: 10/10 (0.72 to 1.00). Overall: 20/20 (0.84 to 1.00), sample only.
 - Limits: stratified by the judge's verdict, so this is not an accuracy rate and there is no kappa; one question only (unsupported claims and citation support are not calibrated); one grader who is the project owner, one pass; unreviewed draft cases; distinctness of the 20 cases not checked.
 
+## Thread check of the eval harness (code reading and a strict replay; no new measurement)
+
+- Question: the ADR-0039 amendment said the baseline and v2 were probably unaffected by the thread bug fixed in e3a75b7 (19 December). Both runs were recorded before that fix (13 and 14 December).
+- Code read at commit 8b3173b (agent-framework-core 1.27.0): `DeskToolMiddleware.process` is async, calls `tools.execute` directly and never calls `call_next`, so tool code runs on the event-loop thread. The framework runs a registered synchronous function in a worker thread (`asyncio.to_thread` in `FunctionTool._invoke_function`), but the registered function is our stub. `tools/baseline_run.py` and `tools/v2_run.py` call `asyncio.run` once, and nothing of ours in the agent or eval code starts a thread or a pool. The web service differs: it starts each ticket in a `threading.Thread`.
+- Test: adv-08 and una-11 were replayed from the baseline and v2 cassettes through `tools/pilot_inspect.py`, which calls `run_case_framework_async` (the function the baseline and v2 runners call), with `sqlite3.connect` forced to `check_same_thread=True` (an inline script, not saved as a tool). A control showed that this setting raises `ProgrammingError` when a connection is used from another thread. Result: all 8 `search_policies` calls (baseline 4, v2 4) were allowed, with 9 cassette hits, 0 live calls and exit code 0 in each run.
+- Also: no thread-error string appears in the two results files or in the cassettes (a count of 0). This is weak evidence, because an unexpected tool exception was not always recorded before 793b55f.
+- Limits: four case-runs, replay not live, non-calibration cases only (calibration cases go through the same function but were not replayed); an inference from code reading plus a small test, not a test of all 56 cases; framework behaviour was read from version 1.27.0 only.
+- Reading: no evidence that the thread bug affected the baseline or v2 figures. This supports the earlier "probably" and does not prove it.
+
 ## Observed limitations (non-calibration cases and the manual UI run; no prompt change made)
 
 Nothing in this section is a new measurement. Each item is taken from a recorded run or ADR, and none was fixed by tuning the prompt on DEV (ADR-0037). Calibration cases were not examined here.
