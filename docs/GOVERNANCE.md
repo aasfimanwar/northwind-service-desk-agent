@@ -123,9 +123,9 @@ Escalation follows the incident policy: report to IT Security within 1 hour of d
 
 ## 9. Open items for the owner
 
-- Confirm the proposed owner of the agent as a product.
-- Confirm or replace the assumption that `role:information_security` resolves to `SG-IT-SecApprovers`.
-- Decide when to review model provider data terms, which must precede any use beyond synthetic data.
+- Confirm the proposed owner of the agent as a product. **Owner answer (2026-12-24):** confirmed.
+- Confirm or replace the assumption that `role:information_security` resolves to `SG-IT-SecApprovers`. **Owner answer (2026-12-24):** keep the assumption (ADR-0045).
+- Decide when to review model provider data terms, which must precede any use beyond synthetic data. **Owner answer (2026-12-24):** not needed now, because all data is synthetic; the review will be done before any real data is used.
 
 ## 10. Sources (read on 2026-12-05)
 

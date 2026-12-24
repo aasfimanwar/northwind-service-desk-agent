@@ -99,9 +99,9 @@ My design judgement (not Microsoft guidance):
 
 ## 8. Decisions and open questions for the owner
 
-- Do you accept D1 to D5, in particular application permissions for the read identity?
-- Should the fixtures define a separate Information Security approver group? Today `role:information_security` resolves to `SG-IT-SecApprovers` (ADR-0025 amendment).
-- Is the HR `reason` visibility rule (People team only) acceptable, since the policies do not state it?
+- Do you accept D1 to D5, in particular application permissions for the read identity? **Owner answer (2026-12-24):** accepted.
+- Should the fixtures define a separate Information Security approver group? Today `role:information_security` resolves to `SG-IT-SecApprovers` (ADR-0025 amendment). **Owner answer (2026-12-24):** no; keep the one group (ADR-0045).
+- Is the HR `reason` visibility rule (People team only) acceptable, since the policies do not state it? **Owner answer (2026-12-24):** accepted.
 
 ## 9. Sources (read on 2026-12-05)
 
