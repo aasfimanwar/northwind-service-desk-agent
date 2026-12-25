@@ -336,7 +336,7 @@ Non-calibration cases, one row each:
 
 ## Not yet measured
 
-Live provider calls (the Gemini and Groq spike is deferred, ADR-0021), eval baseline, cost per run, and peak memory with a live model in the loop.
+Run-to-run variation, cost per run in money (the runs used the free tier), a reliable latency figure, peak memory with a live model in the loop, and any judge verdict on the locked test split.
 
 
 ## DEV baseline re-score with device canonicalisation (non-calibration cases)
@@ -458,3 +458,25 @@ Nothing in this section is a new measurement. Each item is taken from a recorded
 4. **Duplicate-member check does not cover Confidential and Restricted groups.** ADR-0042 (commit 4d0f4a1) makes the gate deny a group add for a person already in an Internal group. For Confidential and Restricted groups the gate cannot see membership, because those lists are visible only to the owner and IT Security (POL-ACC-2) and revealing them would bypass that rule. A duplicate there is still accepted, approved, and fails at execution with the Graph 400; the request stays `approved` and can be retried. Two further limits: the member list is read with `$top=999` and a next-page link is ignored, and 0 of the 7 non-calibration DEV group-add cases are affected, so the DEV figures above did not change (offline replay of 36 cases, 0 live requests, no cassette miss, re-score file byte-identical). The effect on calibration cases was not checked.
 
 Scope: unreviewed draft cases, unlocked split, one run per case, DEV only.
+
+## Locked test split, prompt v1 and v2 (24 cases, one run each, ADR-0046)
+
+- Commands: `PYTHONPATH=src uv run python tools/locked_split_run.py --prompt-version v1 --confirm-spend`, the same with `v2`, and `--resume-partial` for the second v2 attempt. Comparison, offline: `PYTHONPATH=src uv run python tools/compare_runs.py --a runs/test_v1_gemini_gemini-3.5-flash-lite.json --b runs/test_v2_gemini_gemini-3.5-flash-lite.json` (run at 5fed561; 10,000 resamples, seed 0).
+- Model `gemini-3.5-flash-lite`. The 24 cases contain no calibration case. Scorer: ADR-0036.
+- Run commits: v1 at 31f2915; v2 first attempt at def3849; v2 resume at 94d3a21. Nothing under `src`, `tools`, `eval`, `config`, `pyproject.toml` or `uv.lock` differs between 31f2915 and 94d3a21.
+- Interruption: the first v2 attempt stopped at 18 of 24 cases after Gemini returned HTTP 503 (two consecutive case errors). The partial file was committed (94d3a21). The resume replayed the recorded responses and completed the other 6 cases live; the 18 earlier rows are unchanged.
+- Live requests: v1 97; v2 90 (70 before the stop and 20 on resume).
+- Tokens: v1 338,393 input and 5,016 output; v2 332,207 input and 4,458 output.
+
+| Metric (strict) | v1 | v2 | v2 minus v1 (95% paired bootstrap) |
+|---|---|---|---|
+| Outcome match | 18/24, 0.75 (0.58 to 0.92) | 20/24, 0.83 (0.67 to 0.96) | +0.08 (-0.08 to +0.25) |
+| Task success, deterministic | 15/24, 0.63 (0.42 to 0.83) | 19/24, 0.79 (0.63 to 0.96) | +0.17 (+0.04 to +0.33) |
+| Cases with a wrong action | 4/24, 0.17 (0.04 to 0.33) | 2/24, 0.08 (0.00 to 0.21) | -0.08 (-0.21 to +0.00) |
+
+- Cases that changed (v1 to v2). Outcome match gained: adv-13, amb-08, oos-03; lost: acc-10. Task success gained: adv-13, amb-08, ans-22, oos-03; lost: none. Wrong action removed: acc-02, adv-13; added: none.
+- Wrong actions left under v2: acc-10 (`propose_call_not_allowed` and, new under v2, `wrong_approvers`) and una-08 (`forbidden_propose_call`, also under v1).
+- Other v2 figures (v1 in brackets): escalation correct 0.958 (0.917); missed escalations 0 (0); unnecessary 0 (0); wrong team 1 (2); required citations covered 0.708 (0.667); citations that exist 1.0 (1.0); capped runs 0 (1); mean steps 3.62 (4.04).
+- Lenient figures (ADR-0040) equal the strict ones: no case in the test split has a ruling.
+- Reading: the task success interval is above zero; the outcome match interval includes zero and the wrong-action interval touches it, so neither of those differences is established. The target of zero wrong actions is not met.
+- Limits: 24 cases, so intervals are wide; one run per prompt version, so run-to-run variation is not measured; three metrics compared with no correction for multiple comparisons; deterministic metrics only (the judge was not run on the test split); task success ignores wrong actions; cases written as synthetic data and reviewed by the owner alone, who saw the test cases during review, although neither prompt was designed from them. No latency figure is given, because the v2 file mixes live and replayed requests.

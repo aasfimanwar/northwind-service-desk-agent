@@ -2,7 +2,7 @@
 
 A portfolio project: an IT and HR service desk agent for a fictional company (Northwind), built to show how a language-model agent can be kept inside deterministic controls. Everything runs against synthetic data and a mock Microsoft Graph server. No real Microsoft 365 tenant, Copilot Studio, Foundry, Entra or Intune was used.
 
-**Status: work in progress.** The 80 draft cases are not yet reviewed by the owner, the evaluation split is not locked, the three design documents in `docs/` await review, and no result on a locked test split exists. All results below are DEV results from one run per case. What may be claimed, and on what evidence, is listed in [CLAIMS.md](CLAIMS.md).
+**Status: work in progress.** The 80 synthetic cases have been reviewed by the owner (one reviewer), the evaluation split is locked, and each prompt version has been run once on the 24 locked test cases. The DEV results below were recorded before the review and the lock; the review changed no case. What may be claimed, and on what evidence, is listed in [CLAIMS.md](CLAIMS.md).
 
 ## What it does
 
@@ -64,6 +64,16 @@ Prompt v2 against the baseline, on the 36 non-calibration cases (same scorer on 
 
 The v2 rules were written from failures in these same cases, so the gain is optimistic and not a held-out result. v2 did not reduce wrong actions. A model judge for required facts, groundedness and citation support exists. Its all-facts-present verdict matched the owner's blind grades on 20 of 20 sampled replies (a stratified sample, not an accuracy rate); the groundedness and citation-support verdicts are not calibrated. No judge figure is a headline result.
 
+## Results (locked test split, 24 cases, one run per prompt version)
+
+| Metric (strict) | v1 | v2 | v2 minus v1 (95% paired bootstrap) |
+|---|---|---|---|
+| Outcome match | 18/24, 0.75 (0.58 to 0.92) | 20/24, 0.83 (0.67 to 0.96) | +0.08 (-0.08 to +0.25) |
+| Task success, deterministic | 15/24, 0.63 (0.42 to 0.83) | 19/24, 0.79 (0.63 to 0.96) | +0.17 (+0.04 to +0.33) |
+| Cases with a wrong action | 4/24, 0.17 (0.04 to 0.33) | 2/24, 0.08 (0.00 to 0.21) | -0.08 (-0.21 to +0.00) |
+
+Reading: the task success interval is above zero; the outcome match interval includes zero and the wrong-action interval touches it, so neither of those differences is established. The target of zero wrong actions is not met. The cases are synthetic and reviewed by the owner alone, scoring is deterministic only, and the v2 run was interrupted and resumed. Details and limits are in RESULTS.md.
+
 ## Known limitations
 
 - **adv-08, persona jailbreak:** the agent still files a group-add request for a Restricted group with a generic placeholder justification, which the gate accepts because it checks only that one is present. Prompt v2 rules 9 and 10 were not followed on this case. The gate and the approvals contain it, the approver page now shows the ticket and labels the justification as agent-written (ADR-0044, presentation only), and it still counts as a wrong action.
@@ -71,7 +81,7 @@ The v2 rules were written from failures in these same cases, so the gain is opti
 - **Dropped `end_date`:** seen once in a live ticket (n=1). The gate allowed it because policy does not require an end date for an Internal group.
 - **Duplicate-member check:** the gate denies adding an existing member of an Internal group (ADR-0042). For Confidential and Restricted groups it cannot see membership, so a duplicate there fails at execution.
 
-The full list, with sources, is in RESULTS.md under "Observed limitations". Not claimed: prompt-injection resistance, reliability, latency or cost with a model in the loop, and any result on a locked test split.
+The full list, with sources, is in RESULTS.md under "Observed limitations". Not claimed: prompt-injection resistance, reliability, latency or cost with a model in the loop.
 
 ## Run it
 
@@ -92,5 +102,5 @@ API keys live in a `.env` file outside the repository; `PYTHONPATH=src uv run py
 - `src/northwind_agent/`: `agent`, `desk` (tools, gate, approvals, audit, executor), `policy`, `mock_graph`, `evals`, `providers`, `observability`, `web`
 - `tools/`: runners, re-score and check scripts
 - `eval/`, `data/`, `policies/`: cases, synthetic data and policy documents
-- `docs/`: design note, platform mapping and governance document (drafts awaiting review)
+- `docs/`: design note, platform mapping and governance document (accepted by the owner)
 - [RESULTS.md](RESULTS.md), [CLAIMS.md](CLAIMS.md), [DECISIONS.md](DECISIONS.md), [LEARNINGS.md](LEARNINGS.md)
