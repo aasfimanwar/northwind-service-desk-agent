@@ -1,6 +1,6 @@
 # Platform mapping: this project against Copilot Studio, Foundry and Agent Framework
 
-Status: DRAFT for owner review (Phase 4).
+Status: accepted by the owner on 24 December 2026 (ADR-0045).
 Verified against Microsoft documentation on 2026-12-05. Sources are in section 6. Product pages change often, and some features below were marked preview on the pages I read.
 
 ## 1. What was built

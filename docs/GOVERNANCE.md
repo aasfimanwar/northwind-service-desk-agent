@@ -1,6 +1,6 @@
 # Governance document
 
-Status: DRAFT for owner review (Phase 4). It describes how Northwind (fictional) would govern this agent. **Nothing described here is deployed.** Where a statement is a target rather than a fact, it says so.
+Status: accepted by the owner on 24 December 2026 (ADR-0045). It describes how Northwind (fictional) would govern this agent. **Nothing described here is deployed.** Where a statement is a target rather than a fact, it says so.
 Verified against Microsoft documentation on 2026-12-05 for the platform references in section 2; sources are in section 10. The project design is in `docs/DESIGN_NOTE.md` and the platform comparison in `docs/PLATFORM_MAPPING.md`.
 
 ## 1. Ownership

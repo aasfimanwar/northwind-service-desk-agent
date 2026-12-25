@@ -1,6 +1,6 @@
 # Design note: least-privilege tool scopes and trust boundaries
 
-Status: DRAFT for owner review (Phase 4 acceptance is "reviewed by the owner").
+Status: accepted by the owner on 24 December 2026 (ADR-0045).
 Verified against Microsoft documentation on 2026-12-05. Sources are in section 9. Every row marked "not verified" rests on my general knowledge or on the design of the mock, not on a page I read.
 Scope: the agent runs against a mock tenant (ADR-0001, ADR-0019). Nothing here was run against Microsoft Graph, Entra or Intune.
 

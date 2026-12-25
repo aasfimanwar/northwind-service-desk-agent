@@ -27,7 +27,7 @@ def test_every_adr_mentioned_in_the_docs_exists(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", DOCS)
-def test_docs_state_their_verification_date_and_draft_status(name: str) -> None:
+def test_docs_state_their_verification_date_and_accepted_status(name: str) -> None:
     text = read(name)
     assert VERIFIED in text
-    assert "DRAFT for owner review" in text
+    assert "Status: accepted by the owner on 24 December 2026 (ADR-0045)." in text
