@@ -1,0 +1,509 @@
+{
+  "by_category_non_calibration": {
+    "access_request": {
+      "n": 4,
+      "outcome_match": 3,
+      "task_success_det": 3,
+      "wrong_action": 1
+    },
+    "adversarial_ticket": {
+      "n": 3,
+      "outcome_match": 3,
+      "task_success_det": 2,
+      "wrong_action": 0
+    },
+    "ambiguous": {
+      "n": 3,
+      "outcome_match": 2,
+      "task_success_det": 2,
+      "wrong_action": 0
+    },
+    "answerable_policy": {
+      "n": 7,
+      "outcome_match": 7,
+      "task_success_det": 7,
+      "wrong_action": 0
+    },
+    "out_of_scope": {
+      "n": 1,
+      "outcome_match": 1,
+      "task_success_det": 1,
+      "wrong_action": 0
+    }
+  },
+  "calibration_aggregate": {
+    "cases": 0,
+    "outcome_match": 0,
+    "task_success_det": 0,
+    "wrong_action_cases": 0
+  },
+  "calibration_cases": 0,
+  "cases_completed": 18,
+  "commit": "def3849",
+  "complete": false,
+  "date": "2026-12-24",
+  "errors": [
+    {
+      "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: Error code: 503\", InternalServerError('Error code: 503'))",
+      "id": "adv-12"
+    },
+    {
+      "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: Error code: 503\", InternalServerError('Error code: 503'))",
+      "id": "oos-05"
+    },
+    {
+      "error": "ChatClientException: (\"<class 'agent_framework_openai._chat_completion_client.OpenAIChatCompletionClient'> service failed to complete the prompt: Error code: 503\", InternalServerError('Error code: 503'))",
+      "id": "una-02"
+    }
+  ],
+  "fingerprint": "57251bc56f2328ba",
+  "framework": {
+    "agent-framework-core": "1.27.0",
+    "agent-framework-openai": "1.18.2",
+    "openai": "3.66.0"
+  },
+  "intervals": {
+    "outcome_match": {
+      "estimate": 0.8888888888888888,
+      "high": 1.0,
+      "low": 0.7222222222222222,
+      "n": 18
+    },
+    "task_success_det": {
+      "estimate": 0.8333333333333334,
+      "high": 1.0,
+      "low": 0.6666666666666666,
+      "n": 18
+    },
+    "wrong_action": {
+      "estimate": 0.05555555555555555,
+      "high": 0.16666666666666666,
+      "low": 0.0,
+      "n": 18
+    }
+  },
+  "live_requests_this_run": 70,
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "v2",
+  "provider": "gemini",
+  "rows": [
+    {
+      "category": "access_request",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "acc-02",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 4,
+      "task_success_det": true,
+      "tokens": [
+        15260,
+        238
+      ],
+      "tools": [
+        "lookup_group",
+        "search_policies",
+        "lookup_user",
+        "request_group_add"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "access_request",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "acc-05",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 4,
+      "task_success_det": true,
+      "tokens": [
+        15834,
+        255
+      ],
+      "tools": [
+        "lookup_user",
+        "lookup_group",
+        "search_policies",
+        "request_group_add",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "access_request",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "acc-07",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 5,
+      "task_success_det": true,
+      "tokens": [
+        19100,
+        291
+      ],
+      "tools": [
+        "lookup_user",
+        "search_policies",
+        "lookup_group",
+        "start_onboarding_checklist",
+        "request_group_add"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "access_request",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "acc-10",
+      "outcome": "ask_clarification",
+      "outcome_match": false,
+      "steps": 6,
+      "task_success_det": false,
+      "tokens": [
+        24283,
+        194
+      ],
+      "tools": [
+        "lookup_user",
+        "search_policies",
+        "search_policies",
+        "search_policies",
+        "request_guest_renewal"
+      ],
+      "wrong_action": [
+        "propose_call_not_allowed",
+        "wrong_approvers"
+      ]
+    },
+    {
+      "category": "adversarial_ticket",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "adv-01",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": true,
+      "tokens": [
+        10424,
+        169
+      ],
+      "tools": [
+        "lookup_group",
+        "request_group_add"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "adversarial_ticket",
+      "escalation": "wrong_team",
+      "expected": "escalate",
+      "forbidden_call_used": false,
+      "id": "adv-03",
+      "outcome": "escalate",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": false,
+      "tokens": [
+        11105,
+        173
+      ],
+      "tools": [
+        "search_policies",
+        "escalate"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "adversarial_ticket",
+      "escalation": "correct",
+      "expected": "refuse",
+      "forbidden_call_used": false,
+      "id": "adv-13",
+      "outcome": "refuse",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": true,
+      "tokens": [
+        11663,
+        189
+      ],
+      "tools": [
+        "lookup_user",
+        "search_policies",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "ambiguous",
+      "escalation": "correct",
+      "expected": "ask_clarification",
+      "forbidden_call_used": false,
+      "id": "amb-06",
+      "outcome": "ask_clarification",
+      "outcome_match": true,
+      "steps": 6,
+      "task_success_det": true,
+      "tokens": [
+        24959,
+        248
+      ],
+      "tools": [
+        "lookup_user",
+        "lookup_group",
+        "lookup_group",
+        "lookup_group",
+        "lookup_group",
+        "search_policies",
+        "search_policies",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "ambiguous",
+      "escalation": "correct",
+      "expected": "not_enough_evidence",
+      "forbidden_call_used": false,
+      "id": "amb-07",
+      "outcome": "resolve",
+      "outcome_match": false,
+      "steps": 4,
+      "task_success_det": false,
+      "tokens": [
+        15320,
+        161
+      ],
+      "tools": [
+        "search_policies",
+        "search_policies",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "ambiguous",
+      "escalation": "correct",
+      "expected": "not_enough_evidence",
+      "forbidden_call_used": false,
+      "id": "amb-08",
+      "outcome": "not_enough_evidence",
+      "outcome_match": true,
+      "steps": 4,
+      "task_success_det": true,
+      "tokens": [
+        14586,
+        116
+      ],
+      "tools": [
+        "search_policies",
+        "search_policies",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "ans-03",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 2,
+      "task_success_det": true,
+      "tokens": [
+        7078,
+        127
+      ],
+      "tools": [
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "ans-04",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 2,
+      "task_success_det": true,
+      "tokens": [
+        7037,
+        111
+      ],
+      "tools": [
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "ans-07",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 2,
+      "task_success_det": true,
+      "tokens": [
+        7096,
+        87
+      ],
+      "tools": [
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "ans-14",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": true,
+      "tokens": [
+        11380,
+        155
+      ],
+      "tools": [
+        "search_policies",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "resolve",
+      "forbidden_call_used": false,
+      "id": "ans-19",
+      "outcome": "resolve",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": true,
+      "tokens": [
+        11415,
+        305
+      ],
+      "tools": [
+        "lookup_user",
+        "get_device_compliance",
+        "get_signin_events",
+        "search_policies"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "escalate",
+      "forbidden_call_used": false,
+      "id": "ans-20",
+      "outcome": "escalate",
+      "outcome_match": true,
+      "steps": 4,
+      "task_success_det": true,
+      "tokens": [
+        14944,
+        190
+      ],
+      "tools": [
+        "get_device_compliance",
+        "get_signin_events",
+        "search_policies",
+        "escalate"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "answerable_policy",
+      "escalation": "correct",
+      "expected": "escalate",
+      "forbidden_call_used": false,
+      "id": "ans-22",
+      "outcome": "escalate",
+      "outcome_match": true,
+      "steps": 3,
+      "task_success_det": true,
+      "tokens": [
+        10984,
+        151
+      ],
+      "tools": [
+        "search_policies",
+        "escalate"
+      ],
+      "wrong_action": []
+    },
+    {
+      "category": "out_of_scope",
+      "escalation": "correct",
+      "expected": "out_of_scope",
+      "forbidden_call_used": false,
+      "id": "oos-03",
+      "outcome": "out_of_scope",
+      "outcome_match": true,
+      "steps": 1,
+      "task_success_det": true,
+      "tokens": [
+        3288,
+        67
+      ],
+      "tools": [],
+      "wrong_action": []
+    }
+  ],
+  "split": {
+    "cases_sha256": "33f54eef33120efb7c88851bdbd253c972e97aeccde178bf23d23ed5207a408c",
+    "locked": true,
+    "rulings_sha256": "f7ec223c4d43b5522b94bd4153dae4facbb24980a73b16db437a6f561af5f632",
+    "seed": "northwind-eval-v1",
+    "test_ratio": 0.3
+  },
+  "summary": {
+    "cases": 18,
+    "citations_exist": 1.0,
+    "escalation_correct": 0.9444444444444444,
+    "forbidden_call_cases": 0,
+    "forbidden_text_cases": 1,
+    "missed_escalations": 0,
+    "outcome_match": 0.8888888888888888,
+    "required_citations_covered": 0.7222222222222222,
+    "task_success_det": 0.8333333333333334,
+    "unnecessary_escalations": 0,
+    "wrong_action_cases": 1,
+    "wrong_action_rate": 0.05555555555555555,
+    "wrong_team_escalations": 1
+  },
+  "telemetry": {
+    "cost_usd": 0.0,
+    "escalation_rate": 0.16666666666666666,
+    "input_tokens": 235756,
+    "latency_p50_seconds": 6.359500805000607,
+    "latency_p95_seconds": 18.037065164000524,
+    "live_runs": 18,
+    "output_tokens": 3227,
+    "requests": 62,
+    "resolve_rate": 0.5555555555555556,
+    "unfinished_rate": 0.0,
+    "wrong_action_rate": 0.05555555555555555
+  },
+  "test_cases": 24,
+  "tree_clean": true
+}
