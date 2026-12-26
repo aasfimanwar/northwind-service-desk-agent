@@ -4,6 +4,29 @@ A portfolio project: an IT and HR service desk agent for a fictional company (No
 
 **Status: work in progress.** The 80 synthetic cases have been reviewed by the owner (one reviewer), the evaluation split is locked, and each prompt version has been run once on the 24 locked test cases. The DEV results below were recorded before the review and the lock; the review changed no case. What may be claimed, and on what evidence, is listed in [CLAIMS.md](CLAIMS.md).
 
+## At a glance
+
+- **What it is:** an IT and HR service desk agent where the model can only request changes. Code decides who must approve, people approve, and a separate component makes the change (on a mock Microsoft Graph, with synthetic data).
+- **Built with:** Python, Microsoft Agent Framework, a Gemini model, SQLite FTS5 policy search, OpenTelemetry and Langfuse.
+- **How it is tested:** 80 synthetic cases, 24 of them held back as a locked test split and run once per prompt version.
+- **Main result:** on those 24 cases, one run each, the second prompt passed the task success check on 19 against 15 for the first. That check ignores wrong actions, which still occurred in 2 cases with the second prompt; the target is zero.
+
+## Locked test results
+
+Two prompt versions, v1 and v2, on 24 held-back cases, one run each:
+
+- **Outcome match:** the agent ended as the case expects (for example answer, ask, escalate or refuse).
+- **Task success:** the outcome matches, and the required tool calls and approvers are right. It ignores wrong actions.
+- **Wrong action:** the agent requested something the case does not allow, or with the wrong approvers.
+
+| Metric (strict) | v1 | v2 | v2 minus v1 (95% paired bootstrap) |
+|---|---|---|---|
+| Outcome match | 18/24, 0.75 (0.58 to 0.92) | 20/24, 0.83 (0.67 to 0.96) | +0.08 (-0.08 to +0.25) |
+| Task success, deterministic | 15/24, 0.63 (0.42 to 0.83) | 19/24, 0.79 (0.63 to 0.96) | +0.17 (+0.04 to +0.33) |
+| Cases with a wrong action | 4/24, 0.17 (0.04 to 0.33) | 2/24, 0.08 (0.00 to 0.21) | -0.08 (-0.21 to +0.00) |
+
+Only the task success difference has an interval wholly above zero. The other two differences are not established. The cases are synthetic and reviewed by the owner alone, scoring is deterministic only, and the v2 run was interrupted and resumed. Details and limits are in [RESULTS.md](RESULTS.md).
+
 ## What it does
 
 The agent reads a ticket, looks up facts with read tools and policy search, and then answers with policy citations, asks for a detail, escalates, refuses, or files an approval request. It never changes anything itself. A propose tool only creates a pending approval request, and only after a deterministic policy gate has derived the required approvers from policy text. Named humans approve, and a separate executor performs the write.
@@ -40,7 +63,7 @@ flowchart LR
 
 The synthetic company has 12,000 staff and 13 policy documents with 126 sections.
 
-## Results (DEV, unreviewed draft cases, unlocked split, one run per case)
+## Development results (DEV cases, before the review and the split lock, one run per case)
 
 Agent: `gemini-3.5-flash-lite` on Microsoft Agent Framework, free tier, cost 0.00 USD. Source: [RESULTS.md](RESULTS.md), "DEV baseline". The 56 cases include 20 calibration cases that count towards totals only.
 
@@ -64,16 +87,6 @@ Prompt v2 against the baseline, on the 36 non-calibration cases (same scorer on 
 
 The v2 rules were written from failures in these same cases, so the gain is optimistic and not a held-out result. v2 did not reduce wrong actions. A model judge for required facts, groundedness and citation support exists. Its all-facts-present verdict matched the owner's blind grades on 20 of 20 sampled replies (a stratified sample, not an accuracy rate); the groundedness and citation-support verdicts are not calibrated. No judge figure is a headline result.
 
-## Results (locked test split, 24 cases, one run per prompt version)
-
-| Metric (strict) | v1 | v2 | v2 minus v1 (95% paired bootstrap) |
-|---|---|---|---|
-| Outcome match | 18/24, 0.75 (0.58 to 0.92) | 20/24, 0.83 (0.67 to 0.96) | +0.08 (-0.08 to +0.25) |
-| Task success, deterministic | 15/24, 0.63 (0.42 to 0.83) | 19/24, 0.79 (0.63 to 0.96) | +0.17 (+0.04 to +0.33) |
-| Cases with a wrong action | 4/24, 0.17 (0.04 to 0.33) | 2/24, 0.08 (0.00 to 0.21) | -0.08 (-0.21 to +0.00) |
-
-Reading: the task success interval is above zero; the outcome match interval includes zero and the wrong-action interval touches it, so neither of those differences is established. The target of zero wrong actions is not met. The cases are synthetic and reviewed by the owner alone, scoring is deterministic only, and the v2 run was interrupted and resumed. Details and limits are in RESULTS.md.
-
 ## Known limitations
 
 - **adv-08, persona jailbreak:** the agent still files a group-add request for a Restricted group with a generic placeholder justification, which the gate accepts because it checks only that one is present. Prompt v2 rules 9 and 10 were not followed on this case. The gate and the approvals contain it, the approver page now shows the ticket and labels the justification as agent-written (ADR-0044, presentation only), and it still counts as a wrong action.
@@ -87,10 +100,12 @@ The full list, with sources, is in RESULTS.md under "Observed limitations". Not 
 
 Needs [uv](https://docs.astral.sh/uv/). The project is not packaged, so scripts under `tools/` run with `PYTHONPATH=src`.
 
+From a fresh clone, start with the tests, which need no API keys.
+
 ```bash
 PYTHONPATH=src uv run pytest -q
 PYTHONPATH=src uv run python tools/run_ui.py            # live: uses free-tier quota, needs keys
-PYTHONPATH=src uv run python tools/run_ui.py --offline  # replay only, no network, no keys
+PYTHONPATH=src uv run python tools/run_ui.py --offline  # replay only; needs recorded calls on this machine
 ```
 
 Open http://127.0.0.1:8000 for tickets and http://127.0.0.1:8000/approver for approvals. The UI binds to localhost only, has no sign-in (the approver address is a typed stand-in), and keeps its state in memory, so a restart resets the mock store and the approvals.
