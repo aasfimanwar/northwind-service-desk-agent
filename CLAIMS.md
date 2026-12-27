@@ -2,7 +2,7 @@
 
 A claim may go on the resume only if it appears under "Claimable" with evidence. Evidence is a commit, a test or a run recorded in RESULTS.md. This file is updated at every phase stop. Numbers are quoted from RESULTS.md, never rounded up.
 
-## Claimable (code layer; no model has been run)
+## Claimable
 
 | # | Claim | Evidence |
 |---|---|---|
@@ -26,13 +26,13 @@ Scope note for claims 4 to 6: they describe code that decides and records. They 
 
 ## Not yet claimable
 
-- Any performance, reliability or injection-resistance statement about the framework agent: a DEV baseline exists (claim 9) but it is deterministic-only, n=56, one run, unreviewed cases and an unlocked split, so it supports no reliability or injection-resistance statement.
-- Any groundedness, citation-support or required-facts metric (the judge's all-facts-present verdict is calibrated on 20 replies, claim 14; its groundedness and citation-support verdicts are not calibrated), any task-success figure beyond the deterministic part, and any figure on the locked test split.
+- Any production performance, reliability or injection-resistance statement: the DEV (claim 9) and locked test (claim 15) runs are small, deterministic-only, one run each, on synthetic cases.
+- Any groundedness, citation-support or required-facts figure as a quality result (only the judge's all-facts-present verdict is calibrated, claim 14), any task-success figure beyond the deterministic part, and any judge figure on the locked test split.
 - Prompt-injection resistance of a model.
-- Any improvement from prompt v2 beyond the DEV paired comparison in RESULTS.md (deterministic metrics, 36 non-calibration cases, one run, rules written from these cases): confirming it needs the locked test split, which needs the owner's case review and the split lock.
+- Any improvement from prompt v2 beyond claims 12 and 15. On the locked test split only the task success interval is above zero (24 cases, one run each).
 - Cost, latency or throughput per ticket with a model in the loop.
-- Observability, traces, runbook and the final evaluation with confidence intervals (Phases 5 and 6).
+- A runbook, observability of live runs, and any hardening result (Phase 6).
 - Traces of a live (non-replayed) agent run, latency taken from traces, and cost or model views in Langfuse: the exported spans come from a replay, carry no model name, and hold token totals only on `agent.run` (claim 11).
-- The design note, platform mapping and governance document (drafted in Phase 4, verified against Microsoft documentation on 2026-12-05, awaiting the owner's review).
+- That anything in the design note, platform mapping or governance document is deployed or exercised. The owner accepted the documents (ADR-0045).
 - Any use of a real Microsoft 365 tenant, Copilot Studio, Foundry, Entra or Intune; the permission tables describe what a deployment would need and were not exercised.
 - Anything about Copilot Studio or Foundry (Path A was not taken, ADR-0001).
