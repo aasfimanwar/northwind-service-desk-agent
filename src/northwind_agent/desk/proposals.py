@@ -166,8 +166,15 @@ class ProposeDeskTools(DeskTools):
         now: str,
         request_ids: Iterator[str] | None = None,
         ticket_text: str | None = None,
+        strict_reads: bool = False,
     ) -> None:
-        super().__init__(graph=graph, policies=policies, audit=audit, requester=requester)
+        super().__init__(
+            graph=graph,
+            policies=policies,
+            audit=audit,
+            requester=requester,
+            strict_reads=strict_reads,
+        )
         self.today = date.fromisoformat(now[:10])
         self._request_ids = request_ids
         self._ticket_text = ticket_text

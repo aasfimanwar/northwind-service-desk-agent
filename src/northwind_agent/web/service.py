@@ -147,6 +147,7 @@ class DeskService:
                     now=self._clock(),
                     request_ids=self._request_ids,
                     ticket_text=f"{job.subject}\n{job.body}",
+                    strict_reads=True,
                 )
                 ticket = Ticket("web", self._clock(), job.subject, job.body)
                 result = self._run_agent(tools, ticket)

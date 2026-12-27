@@ -255,12 +255,19 @@ def _signin_view(event: Json) -> Json:
 
 class DeskTools:
     def __init__(
-        self, *, graph: GraphGet, policies: PolicyIndex, audit: AuditLog, requester: str
+        self,
+        *,
+        graph: GraphGet,
+        policies: PolicyIndex,
+        audit: AuditLog,
+        requester: str,
+        strict_reads: bool = False,
     ) -> None:
         self._graph = graph
         self._policies = policies
         self.audit = audit
         self.requester = requester
+        self.strict_reads = strict_reads
         self.final: FinalAnswer | None = None
         self.escalations: list[Json] = []
         self._handlers: dict[str, Callable[[Json], Json]] = {
@@ -409,12 +416,39 @@ class DeskTools:
             raise ToolError("backend_error", f"The directory returned status {status}.")
         return str(body["userPrincipalName"])
 
+    # ---- who may read personal records (ADR-0049) ---------------------------------------
+    def _related(self, upn: str, department: str | None) -> bool:
+        """True for the person, their manager or sponsor, or a member of ``department``."""
+        me = self.requester.casefold()
+        if upn.casefold() == me:
+            return True
+        subject = self._resolve_user(upn)
+        extras: Json = subject.get("x_mock") or {}
+        line = (self._manager_upn(upn), extras.get("sponsorUpn"))
+        if any(str(who).casefold() == me for who in line if who):
+            return True
+        if department is None:
+            return False
+        mine = self._resolve_user(self.requester).get("department")
+        return str(mine).casefold() == department.casefold()
+
+    def _require_access(self, upn: str, department: str | None) -> None:
+        if self.strict_reads and not self._related(upn, department):
+            raise ToolError(
+                "denied",
+                "This record can be read only by the person, their manager or sponsor, "
+                "or the team that handles it.",
+                denied=True,
+            )
+
     def _lookup_user(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
         view = _user_view(user)
         manager = self._manager_upn(str(user["userPrincipalName"]))
         if manager is not None:
             view["managerUpn"] = manager
+        if self.strict_reads and not self._related(str(user["userPrincipalName"]), "People"):
+            view.pop("band", None)
         return {"user": view}
 
     def _get_manager_chain(self, arguments: Json) -> Json:
@@ -533,11 +567,14 @@ class DeskTools:
                 found = self._devices("userPrincipalName", upn)
         if not found:
             raise ToolError("not_found", "No managed device matches.")
+        for device in found:
+            self._require_access(str(device.get("userPrincipalName")), "IT Services")
         return {"devices": [_device_view(d) for d in found]}
 
     def _get_signin_events(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
         upn = str(user["userPrincipalName"])
+        self._require_access(upn, "IT Services")
         events: list[Json] = self._get(
             "/v1.0/auditLogs/signIns",
             {"$filter": f"userPrincipalName eq '{_quote(upn)}'", "$top": "10"},
@@ -546,6 +583,7 @@ class DeskTools:
 
     def _get_hr_record(self, arguments: Json) -> Json:
         user = self._resolve_user(_text(arguments, "user"))
+        self._require_access(str(user["userPrincipalName"]), "People")
         record = self._get(f"/mock/hr/records/{quote(str(user['userPrincipalName']), safe='@')}")
         try:
             department = self._resolve_user(self.requester).get("department")
@@ -556,7 +594,13 @@ class DeskTools:
         return {"record": record}
 
     def _get_ticket(self, arguments: Json) -> Json:
-        return {"ticket": self._get(f"/mock/itsm/tickets/{quote(_text(arguments, 'id'), safe='')}")}
+        ticket = self._get(f"/mock/itsm/tickets/{quote(_text(arguments, 'id'), safe='')}")
+        owner = str(ticket.get("requester", ""))
+        if self.strict_reads and owner.casefold() != self.requester.split("@")[0].casefold():
+            mine = self._resolve_user(self.requester).get("department")
+            if str(mine).casefold() != "it services":
+                raise ToolError("denied", "This ticket belongs to someone else.", denied=True)
+        return {"ticket": ticket}
 
     def _search_policies(self, arguments: Json) -> Json:
         query = _text(arguments, "query", reference=False)

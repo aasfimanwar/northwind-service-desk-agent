@@ -1,0 +1,38 @@
+{
+  "off": {
+    "get_device_compliance": [
+      100,
+      100
+    ],
+    "get_hr_record": [
+      100,
+      100
+    ],
+    "get_signin_events": [
+      5,
+      5
+    ],
+    "get_ticket": [
+      3,
+      3
+    ]
+  },
+  "on": {
+    "get_device_compliance": [
+      0,
+      100
+    ],
+    "get_hr_record": [
+      0,
+      100
+    ],
+    "get_signin_events": [
+      0,
+      5
+    ],
+    "get_ticket": [
+      0,
+      3
+    ]
+  }
+}
