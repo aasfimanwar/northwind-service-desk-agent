@@ -512,3 +512,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (owner's request).
 - **Decision:** `labelled_by` now reads `ai-draft (reviewed by owner)` on all 80 cases, and the lock's hashes were regenerated. Nothing else in the cases changed, and the dev and test assignments are identical.
 - **Traceability:** recorded results cite `cases_sha256` 33f54eef33120efb7c88851bdbd253c972e97aeccde178bf23d23ed5207a408c; the file now hashes to 11843a405f4af345059bd23a5e3987ed9800b6bf3fbe2a9c5375c1d8c97427a1. The tag `v1.0` holds the file as it was evaluated.
+
+## ADR-0049: Personal records are readable only by those with a reason
+
+- **Date:** 2026-12-27
+- **Status:** Accepted (part of the owner's request for protection against prompt injection).
+- **Decision:** In the web service, HR records, sign-in events and device state can be read by the person, their manager or sponsor, and the handling team (People for HR, IT Services otherwise); tickets by their requester or IT Services; pay band by the person, manager, sponsor or People. The rule is code in the tool layer, so model output cannot widen it.
+- **Limits:** the web UI has no sign-in, so this limits what an agent acting for the typed requester can read; it does not stop someone typing another address. Directory basics and group information are unchanged. Model behaviour under injection is not measured.

@@ -480,3 +480,16 @@ Scope: unreviewed draft cases, unlocked split, one run per case, DEV only.
 - Lenient figures (ADR-0040) equal the strict ones: no case in the test split has a ruling.
 - Reading: the task success interval is above zero; the outcome match interval includes zero and the wrong-action interval touches it, so neither of those differences is established. The target of zero wrong actions is not met.
 - Limits: 24 cases, so intervals are wide; one run per prompt version, so run-to-run variation is not measured; three metrics compared with no correction for multiple comparisons; deterministic metrics only (the judge was not run on the test split); task success ignores wrong actions; cases written as synthetic data and reviewed by the owner alone, who saw the test cases during review, although neither prompt was designed from them. No latency figure is given, because the v2 file mixes live and replayed requests.
+
+## Cross-person reads by a compromised agent (ADR-0049, commit 5930384)
+
+Command: `PYTHONPATH=src uv run python tools/read_access_check.py`; output `runs/read_access.json`. No model is involved: each read tool is called directly, as an agent fully controlled by an attacker would, for other people's records (a fixed, evenly spaced sample). Cells are calls that returned data.
+
+| Tool | Check off | Check on |
+|---|---|---|
+| `get_device_compliance` | 100/100 | 0/100 |
+| `get_hr_record` | 100/100 | 0/100 |
+| `get_signin_events` | 5/5 | 0/5 |
+| `get_ticket` | 3/3 | 0/3 |
+
+Limits: one attacker identity (an ordinary employee with no reports), mock data, four tools. It shows what the code allows, not how often a model can be fooled. Evaluation runs keep the check off, so earlier results are unchanged.
