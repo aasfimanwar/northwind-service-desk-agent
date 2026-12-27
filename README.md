@@ -96,6 +96,8 @@ The v2 rules were written from failures in these same cases, so the gain is opti
 
 The full list, with sources, is in RESULTS.md under "Observed limitations". Not claimed: prompt-injection resistance, reliability, latency or cost with a model in the loop.
 
+Free-tier constraints and their impact: [docs/FREE_TIER_LIMITATIONS.md](docs/FREE_TIER_LIMITATIONS.md).
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/). The project is not packaged, so scripts under `tools/` run with `PYTHONPATH=src`.
