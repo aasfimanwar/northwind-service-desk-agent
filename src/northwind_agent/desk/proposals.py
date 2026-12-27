@@ -12,6 +12,7 @@ from typing import Any
 
 from northwind_agent.desk.approvals import ApprovalRequest
 from northwind_agent.desk.audit import AuditLog
+from northwind_agent.desk.end_dates import check_requested_end
 from northwind_agent.desk.gate import (
     Decision,
     GroupInfo,
@@ -164,10 +165,12 @@ class ProposeDeskTools(DeskTools):
         requester: str,
         now: str,
         request_ids: Iterator[str] | None = None,
+        ticket_text: str | None = None,
     ) -> None:
         super().__init__(graph=graph, policies=policies, audit=audit, requester=requester)
         self.today = date.fromisoformat(now[:10])
         self._request_ids = request_ids
+        self._ticket_text = ticket_text
         self.approvals: list[ApprovalRequest] = []
         section = policies.get("POL-EXT-6.1")
         self._approved_domains = frozenset(_DOMAIN.findall(section.text) if section else [])
@@ -296,6 +299,9 @@ class ProposeDeskTools(DeskTools):
             today=self.today,
             already_member=self._is_visible_member(group.name, person.upn, group.classification),
         )
+        if decision.allowed and self._ticket_text is not None:
+            problem = check_requested_end(self._ticket_text, end_date, self.today)
+            decision = problem or decision
         recorded = {
             "group": group.name,
             "user": person.upn,

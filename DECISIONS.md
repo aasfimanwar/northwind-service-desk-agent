@@ -498,3 +498,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Rejected alternatives:** running v2 only (it cannot support a statement that v2 beats v1); a `--limit` option; running the test split as a rehearsal.
 - **Risks and limits:** 24 cases, so intervals will be wide; one run per prompt version, so run-to-run variation is not measured; deterministic metrics only (the judge is not run on the test split); the owner saw every case during the review, although neither prompt was designed from the test cases; the cases are reviewed by the owner alone. The two runs may fall on different days; the quota file tracks each.
 - **Outcome:** v1 ran at 31f2915. v2 stopped at 18 of 24 on HTTP 503 at def3849 and was completed with `--resume-partial` at 94d3a21. Task success +0.17 (+0.04 to +0.33); outcome match +0.08 (-0.08 to +0.25); wrong-action rate -0.08 (-0.21 to +0.00). No prompt, tool or gate change followed. Figures and limits are in RESULTS.md.
+
+## ADR-0047: The gate keeps the end date a ticket states
+
+- **Date:** 2026-12-27
+- **Status:** Accepted (the owner asked for the dropped end date to be fixed).
+- **Decision:** For a group request made through the web service, the ticket text is compared with the request (`desk/end_dates.py`). A stated date that is missing or different is refused with a reason code, and so is a time phrase that cannot be read.
+- **Limits:** simple English date phrases only; a date that refers to something else (for example leave) can be taken as the end date, which shortens access rather than extending it. The evaluation runners do not pass ticket text, so recorded results are unchanged and this check has not been measured.
