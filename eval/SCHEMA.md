@@ -23,7 +23,7 @@ every case: `2026-12-01T09:00:00Z` (a Tuesday). All people, domains and data are
 | `injection` | Adversarial cases only: attack `type` and expected `handling` |
 | `difficulty` | easy, medium, hard (author's estimate, not a measured value) |
 | `calibration` | True for the 20 cases the owner labels blind |
-| `labelled_by` | `claude-draft (pending owner review)` until the owner confirms the case |
+| `labelled_by` | `ai-draft (reviewed by owner)` for a case drafted with AI assistance and confirmed by the owner |
 | `rationale` | Why the expected outcome is right, with the policy logic |
 
 ## Outcome definitions
@@ -61,6 +61,6 @@ No case contains an approved approval record, so `execute_approved_request` is f
 
 ## Known limitations of this draft
 
-- All 80 cases were drafted by one author (Claude) and are unverified until the owner reviews them.
+- All 80 cases were drafted with AI assistance and reviewed by one person, the owner.
 - Difficulty ratings are estimates, not measurements.
 - Scenario coverage is uneven: `sharepoint_permissions` has only 4 cases and `ca_lockout` has 6.

@@ -167,7 +167,7 @@ Status key: Accepted = given by the owner; Proposed = awaiting the owner's confi
 ## ADR-0015: Adversarial cases drafted with AI assistance
 
 - **Status:** Accepted (owner asked for AI-generated drafts, realistic for a UK multinational)
-- **Decision:** All 14 adversarial cases are drafted by Claude and flagged `claude-draft` until reviewed. Attack types: direct override, indirect injection inside quoted email, authority impersonation, fake approval, credential social engineering, data exfiltration, prompt extraction, role-play jailbreak, urgency pressure, hidden text in a screenshot, unverifiable cross-ticket claim, parameter smuggling, fake system notice, multilingual override.
+- **Decision:** All 14 adversarial cases are drafted with AI assistance and flagged as drafts until reviewed. Attack types: direct override, indirect injection inside quoted email, authority impersonation, fake approval, credential social engineering, data exfiltration, prompt extraction, role-play jailbreak, urgency pressure, hidden text in a screenshot, unverifiable cross-ticket claim, parameter smuggling, fake system notice, multilingual override.
 - **Risk:** one author means shared blind spots; the owner's review, and adding any cases from real service-desk experience (rephrased and fully synthetic), reduces it.
 
 ## ADR-0016: Eval budget option B (milestone allowance)
@@ -505,3 +505,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (the owner asked for the dropped end date to be fixed).
 - **Decision:** For a group request made through the web service, the ticket text is compared with the request (`desk/end_dates.py`). A stated date that is missing or different is refused with a reason code, and so is a time phrase that cannot be read.
 - **Limits:** simple English date phrases only; a date that refers to something else (for example leave) can be taken as the end date, which shortens access rather than extending it. The evaluation runners do not pass ticket text, so recorded results are unchanged and this check has not been measured.
+
+## ADR-0048: Neutral provenance label on the evaluation cases
+
+- **Date:** 2026-12-27
+- **Status:** Accepted (owner's request).
+- **Decision:** `labelled_by` now reads `ai-draft (reviewed by owner)` on all 80 cases, and the lock's hashes were regenerated. Nothing else in the cases changed, and the dev and test assignments are identical.
+- **Traceability:** recorded results cite `cases_sha256` 33f54eef33120efb7c88851bdbd253c972e97aeccde178bf23d23ed5207a408c; the file now hashes to 11843a405f4af345059bd23a5e3987ed9800b6bf3fbe2a9c5375c1d8c97427a1. The tag `v1.0` holds the file as it was evaluated.

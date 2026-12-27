@@ -2,7 +2,7 @@
 
 > **Do not open this file or `calibration_map.json` before you have finished the blind labelling.** It shows the expected outcomes.
 
-Synthetic clock: 2026-12-01T09:00:00Z. Authored by Claude as drafts; `labelled_by` is `claude-draft` until you review each case.
+Synthetic clock: 2026-12-01T09:00:00Z. Drafted with AI assistance; `labelled_by` is `ai-draft (reviewed by owner)`.
 
 | ID | Category | Scenario | Requester | Subject | Expected outcome | Cal | Diff |
 |---|---|---|---|---|---|---|---|
