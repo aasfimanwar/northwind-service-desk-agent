@@ -15,3 +15,7 @@ runs/*
 *.sqlite
 
 .quota/
+
+# frontend
+frontend/node_modules/
+src/northwind_agent/web/dist/

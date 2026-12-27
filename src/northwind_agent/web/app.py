@@ -14,6 +14,9 @@ from northwind_agent.web.service import DeskService
 
 Json = dict[str, Any]
 STATIC = Path(__file__).parent / "static"
+# the React build (frontend/); the plain pages are served when it has not been built
+DIST = Path(__file__).parent / "dist"
+DIST_TYPES = {".js": "text/javascript", ".css": "text/css"}
 ASSETS = {"app.css": "text/css", "chat.js": "text/javascript", "approver.js": "text/javascript"}
 PAGE_FILES = ("chat.html", "approver.html")
 ALLOWED_HOSTS = frozenset({"127.0.0.1", "localhost", "testserver"})
@@ -47,8 +50,12 @@ def create_app(
     service: DeskService,
     info: Mapping[str, str],
     allowed_hosts: frozenset[str] = ALLOWED_HOSTS,
+    dist: Path = DIST,
 ) -> FastAPI:
     texts = {name: (STATIC / name).read_text(encoding="utf-8") for name in (*ASSETS, *PAGE_FILES)}
+    built: dict[str, str] = {}
+    if (dist / "index.html").is_file():
+        built = {p.name: p.read_text(encoding="utf-8") for p in dist.iterdir() if p.is_file()}
     app = FastAPI(
         title="Northwind service desk (demo)", docs_url=None, redoc_url=None, openapi_url=None
     )
@@ -80,11 +87,18 @@ def create_app(
 
     @app.get("/", response_class=HTMLResponse)
     def chat_page() -> str:
-        return texts["chat.html"]
+        return built.get("index.html", texts["chat.html"])
 
     @app.get("/approver", response_class=HTMLResponse)
     def approver_page() -> str:
-        return texts["approver.html"]
+        return built.get("index.html", texts["approver.html"])
+
+    @app.get("/ui/{name}")
+    def ui_asset(name: str) -> Response:
+        media_type = DIST_TYPES.get(Path(name).suffix)
+        if media_type is None or name not in built:
+            raise HTTPException(status_code=404, detail="Not found.")
+        return Response(content=built[name], media_type=media_type)
 
     @app.get("/assets/{name}")
     def asset(name: str) -> Response:

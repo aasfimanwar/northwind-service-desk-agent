@@ -100,6 +100,8 @@ Free-tier constraints and their impact: [docs/FREE_TIER_LIMITATIONS.md](docs/FRE
 
 In the web service, personal records are readable only by the person, their manager or sponsor, and the handling team (ADR-0049, check in [RESULTS.md](RESULTS.md)). This limits what a fooled agent can disclose; it does not make the model resistant to injection.
 
+The web UI is React and TypeScript (`frontend/`). Build it once with `cd frontend && npm ci && npm run build`; without a build the server shows plain fallback pages.
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/). The project is not packaged, so scripts under `tools/` run with `PYTHONPATH=src`.
