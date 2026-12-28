@@ -42,6 +42,7 @@ from northwind_agent.providers import spike
 from northwind_agent.providers.http_cassette import CassetteTransport
 from northwind_agent.providers.timing import TimingTransport
 from northwind_agent.web.app import create_app
+from northwind_agent.web.journal import Journal
 from northwind_agent.web.service import AgentRunner, DeskService
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +61,7 @@ def main() -> int:
     parser.add_argument("--model", default="gemini-3.5-flash-lite")
     parser.add_argument("--prompt-version", default="v2")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--fresh", action="store_true", help="discard saved tickets and approvals")
     args = parser.parse_args()
 
     secrets: list[str] = []
@@ -139,7 +141,11 @@ def main() -> int:
     graph = InProcessGraph(store)
     policies = PolicyIndex(load_policies(ROOT / "policies"))
     audit_dir = ROOT / "runs" / "audit" / "ui"
-    workflow_audit = AuditLog("workflow", clock, path=audit_dir / "workflow.jsonl")
+    state = ROOT / "runs" / "state" / "ui.db"
+    if args.fresh:
+        for old in (state, audit_dir / "workflow.jsonl"):
+            old.unlink(missing_ok=True)
+    workflow_audit = AuditLog("workflow", clock, path=audit_dir / "workflow.jsonl", resume=True)
     workflow = ApprovalWorkflow(workflow_audit, GroupRoleResolver(store), clock)
     ledger = Ledger()
     writer = InProcessWriter(store, ledger, workflow.is_executing)
@@ -154,7 +160,10 @@ def main() -> int:
         clock=clock,
         audit_dir=audit_dir,
         scrub=scrub,
+        journal=Journal(state),
     )
+    with workflow_audit.replaying():
+        print(f"restored {service.restore()} ticket(s)")
     info = {
         "mode": "offline (replay only)" if args.offline else "live (recorded to a cassette)",
         "prompt_version": args.prompt_version,

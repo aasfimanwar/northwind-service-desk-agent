@@ -6,7 +6,8 @@ chain. Timestamps come from the synthetic clock passed in, never from the system
 
 import hashlib
 import json
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -22,23 +23,51 @@ def _digest(previous: str, body: Mapping[str, Any]) -> str:
 
 
 class AuditLog:
-    """One log per run. When a path is given the file is truncated and then appended to."""
+    """One log per run. When a path is given the file is truncated, or with ``resume`` continued
+    after its chain has been verified."""
 
-    def __init__(self, run_id: str, clock: Callable[[], str], path: Path | None = None) -> None:
+    def __init__(
+        self,
+        run_id: str,
+        clock: Callable[[], str],
+        path: Path | None = None,
+        *,
+        resume: bool = False,
+    ) -> None:
         self.run_id = run_id
         self._clock = clock
         self._path = path
         self._entries: list[Json] = []
         self._previous = GENESIS
+        self._muted = False
         if path is not None:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("", encoding="utf-8")
+            if resume and path.exists():
+                lines = path.read_text(encoding="utf-8").splitlines()
+                self._entries = [json.loads(line) for line in lines]
+                if not verify_chain(self._entries):
+                    raise ValueError(f"the audit chain in {path.name} is broken")
+                if self._entries:
+                    self._previous = str(self._entries[-1]["hash"])
+            else:
+                path.write_text("", encoding="utf-8")
+
+    @contextmanager
+    def replaying(self) -> Iterator[None]:
+        """While state is rebuilt, do not record again what is already in the log."""
+        self._muted = True
+        try:
+            yield
+        finally:
+            self._muted = False
 
     @property
     def entries(self) -> tuple[Json, ...]:
         return tuple(self._entries)
 
     def append(self, event: str, data: Mapping[str, Any]) -> Json:
+        if self._muted:
+            return {}
         body: Json = {
             "seq": len(self._entries) + 1,
             "run_id": self.run_id,

@@ -519,3 +519,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (part of the owner's request for protection against prompt injection).
 - **Decision:** In the web service, HR records, sign-in events and device state can be read by the person, their manager or sponsor, and the handling team (People for HR, IT Services otherwise); tickets by their requester or IT Services; pay band by the person, manager, sponsor or People. The rule is code in the tool layer, so model output cannot widen it.
 - **Limits:** the web UI has no sign-in, so this limits what an agent acting for the typed requester can read; it does not stop someone typing another address. Directory basics and group information are unchanged. Model behaviour under injection is not measured.
+
+## ADR-0050: The web service keeps an event journal
+
+- **Date:** 2026-12-27
+- **Status:** Accepted (part of the owner's request for production-level behaviour).
+- **Decision:** Tickets, results, decisions and executions are appended to a SQLite journal. On start the service replays them through the approval workflow. The workflow audit log is continued after its hash chain is verified.
+- **Limits:** one process only; the journal is not tamper-evident and holds ticket text unredacted; a crash between a write and its journal row loses that row; replaying executions is valid only for the in-memory mock and must not be done against a real directory.

@@ -19,6 +19,7 @@ from northwind_agent.desk.graph_client import GraphGet
 from northwind_agent.desk.proposals import ProposeDeskTools
 from northwind_agent.desk.workflow import ApprovalWorkflow, WorkflowError
 from northwind_agent.policy.index import PolicyIndex
+from northwind_agent.web.journal import Journal
 
 Json = dict[str, Any]
 AgentRunner = Callable[[ProposeDeskTools, Ticket], AgentResult]
@@ -80,6 +81,7 @@ class DeskService:
         audit_dir: Path | None = None,
         scrub: Callable[[str], str] = _identity,
         request_ids: Iterator[str] | None = None,
+        journal: Journal | None = None,
     ) -> None:
         self._graph = graph
         self._policies = policies
@@ -98,6 +100,7 @@ class DeskService:
         self._requests: dict[str, ApprovalRequest] = {}
         self._state_lock = threading.Lock()
         self._run_lock = threading.Lock()
+        self._journal = journal
 
     # ---- tickets ---------------------------------------------------------------------------
     def submit_ticket(self, requester: str, subject: str, body: str) -> Json:
@@ -113,6 +116,10 @@ class DeskService:
             if waiting >= MAX_WAITING:
                 raise ValueError("Too many tickets are waiting; try again shortly.")
             job = TicketJob(f"T-{next(self._job_numbers):04d}", requester, subject, body)
+            self._record(
+                "ticket",
+                {"id": job.id, "requester": requester, "subject": subject, "body": body},
+            )
             self._jobs[job.id] = job
             snapshot = job.to_json()
         threading.Thread(target=self._run, args=(job,), daemon=True).start()
@@ -162,10 +169,77 @@ class DeskService:
                     job.tools = [call.tool for call in result.tool_calls]
                     job.steps = result.steps
                     job.status = "done"
+                    self._record(
+                        "finished",
+                        {
+                            **job.to_json(),
+                            "requests": [r.to_json() for r in tools.approvals],
+                        },
+                    )
             except Exception as exc:
                 with self._state_lock:
                     job.error = self._scrub(f"{type(exc).__name__}: {exc}")[:300]
                     job.status = "error"
+                    self._record("failed", {"id": job.id, "error": job.error})
+
+    # ---- durability (ADR-0050) -------------------------------------------------------------
+    def _record(self, kind: str, data: Json) -> None:
+        if self._journal is not None:
+            self._journal.append(kind, data)
+
+    def restore(self) -> int:
+        """Rebuild state from the journal; returns the number of tickets restored.
+
+        An executed request is run again because the mock directory lives in memory. With a
+        real directory the write must not be repeated.
+        """
+        if self._journal is None:
+            return 0
+        for kind, data in self._journal.events():
+            if kind == "ticket":
+                self._jobs[data["id"]] = TicketJob(
+                    data["id"], data["requester"], data["subject"], data["body"]
+                )
+            elif kind == "finished":
+                job = self._jobs[data["id"]]
+                job.status, job.outcome, job.reply = "done", data["outcome"], data["reply"]
+                job.citations, job.tools = data["citations"], data["tools"]
+                job.steps, job.approval_ids = data["steps"], data["approval_ids"]
+                for row in data["requests"]:
+                    request = ApprovalRequest(
+                        row["request_id"],
+                        row["action"],
+                        row["arguments"],
+                        row["requested_by"],
+                        tuple(row["approvers"]),
+                        tuple(row["policy_sections"]),
+                        tuple(row["notes"]),
+                    )
+                    self._workflow.submit(request)
+                    self._requests[request.request_id] = request
+            elif kind == "failed":
+                self._jobs[data["id"]].status = "error"
+                self._jobs[data["id"]].error = data["error"]
+            elif kind == "decision":
+                act = (
+                    self._workflow.approve
+                    if data["decision"] == "approve"
+                    else self._workflow.reject
+                )
+                act(data["request_id"], data["approver"], comment=data["comment"])
+            elif kind == "executed":
+                self._executor.execute(data["request_id"])
+        for job in self._jobs.values():
+            if job.status in ("queued", "running"):
+                job.status, job.error = "error", "Interrupted by a restart. Send it again."
+
+        def number(identifier: str) -> int:
+            return int(identifier.rsplit("-", 1)[1])
+
+        self._job_numbers = itertools.count(max(map(number, self._jobs), default=0) + 1)
+        used = max(map(number, self._requests), default=0)
+        self._request_ids = (f"APR-{n:04d}" for n in itertools.count(used + 1))
+        return len(self._jobs)
 
     # ---- approvals -------------------------------------------------------------------------
     def list_requests(self) -> list[Json]:
@@ -208,12 +282,22 @@ class DeskService:
                 self._workflow.reject(request_id, approver, comment=comment.strip())
             else:
                 raise ValueError("Unknown decision.")
+            self._record(
+                "decision",
+                {
+                    "request_id": request_id,
+                    "approver": approver,
+                    "decision": decision,
+                    "comment": comment.strip(),
+                },
+            )
             return {"request_id": request_id, "status": self._workflow.status(request_id)}
 
     def execute(self, request_id: str) -> Json:
         with self._state_lock:
             self._known(request_id)
             result = self._executor.execute(request_id)
+            self._record("executed", {"request_id": request_id})
             return {
                 "request_id": request_id,
                 "status": self._workflow.status(request_id),

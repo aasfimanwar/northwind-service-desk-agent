@@ -102,6 +102,8 @@ In the web service, personal records are readable only by the person, their mana
 
 The web UI is React and TypeScript (`frontend/`). Build it once with `cd frontend && npm ci && npm run build`; without a build the server shows plain fallback pages.
 
+The web service keeps tickets, approvals and changes in SQLite and restores them after a restart (ADR-0050); `--fresh` clears them.
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/). The project is not packaged, so scripts under `tools/` run with `PYTHONPATH=src`.
@@ -114,7 +116,7 @@ PYTHONPATH=src uv run python tools/run_ui.py            # live: uses free-tier q
 PYTHONPATH=src uv run python tools/run_ui.py --offline  # replay only; needs recorded calls on this machine
 ```
 
-Open http://127.0.0.1:8000 for tickets and http://127.0.0.1:8000/approver for approvals. The UI binds to localhost only, has no sign-in (the approver address is a typed stand-in), and keeps its state in memory, so a restart resets the mock store and the approvals.
+Open http://127.0.0.1:8000 for tickets and http://127.0.0.1:8000/approver for approvals. The UI binds to localhost only, has no sign-in (the approver address is a typed stand-in), and saves its state under `runs/state/`.
 
 API keys live in a `.env` file outside the repository; `PYTHONPATH=src uv run python tools/check_keys.py` reports which are present and never prints them. Recorded model calls (cassettes) are not tracked by git, so offline mode and the replay tools work only on a machine that has them. The small result files under `runs/*.json` are tracked.
 
