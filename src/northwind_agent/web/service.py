@@ -325,6 +325,15 @@ class DeskService:
             or self._is_it(user)
         )
 
+    def actions(self, user: str, row: Json) -> Json:
+        """Which buttons to offer. The workflow still decides when one is used."""
+        approver = self._is_approver(user, row)
+        own = str(row["arguments"].get("user", "")).casefold() == user
+        return {
+            "can_decide": approver and not own,
+            "can_execute": approver or self._is_it(user),
+        }
+
     def may_execute(self, user: str, request_id: str) -> bool:
         rows = [r for r in self.list_requests() if r["request_id"] == request_id]
         if not rows:

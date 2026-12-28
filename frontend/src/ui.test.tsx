@@ -21,8 +21,10 @@ function stubApi(end_date: string | null) {
 }
 
 test("adds the chosen end date to the ticket text", () => {
-  expect(ticketBody("Add me.", "2027-03-31")).toBe("Add me.\nI need access until 2027-03-31.");
-  expect(ticketBody("Add me.", "")).toBe("Add me.");
+  expect(ticketBody("Add me.", "Sprint work", "2027-03-31")).toBe(
+    "Add me.\nReason: Sprint work\nI need access until 2027-03-31.",
+  );
+  expect(ticketBody("Add me.", "", "")).toBe("Add me.");
 });
 
 test("warns the approver when a group request has no end date", async () => {

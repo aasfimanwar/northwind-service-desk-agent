@@ -4,12 +4,15 @@ import { api, type Job } from "./api";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The end date goes into the ticket text, where the server checks the request against it. */
-export function ticketBody(message: string, until: string): string {
-  return until ? `${message.trim()}\nI need access until ${until}.` : message;
+export function ticketBody(message: string, reason: string, until: string): string {
+  const lines = [message.trim()];
+  if (reason.trim()) lines.push(`Reason: ${reason.trim()}`);
+  if (until) lines.push(`I need access until ${until}.`);
+  return lines.join("\n");
 }
 
 export function TicketPage({ user }: { user?: string }) {
-  const [form, setForm] = useState({ requester: "", subject: "", message: "", until: "" });
+  const [form, setForm] = useState({ requester: "", subject: "", message: "", reason: "", until: "" });
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +31,7 @@ export function TicketPage({ user }: { user?: string }) {
       let current = await api<Job>("/api/tickets", {
         requester: user ?? form.requester,
         subject: form.subject,
-        body: ticketBody(form.message, form.until),
+        body: ticketBody(form.message, form.reason, form.until),
       });
       for (let i = 0; i < 150 && current.status !== "done" && current.status !== "error"; i += 1) {
         setStatus("The agent is working…");
@@ -58,7 +61,9 @@ export function TicketPage({ user }: { user?: string }) {
         <label htmlFor="subject">Subject</label>
         <input required maxLength={200} {...bind("subject")} />
         <label htmlFor="message">Message</label>
-        <textarea required rows={6} maxLength={3900} {...bind("message")} />
+        <textarea required rows={6} maxLength={3600} {...bind("message")} />
+        <label htmlFor="reason">Reason you need this</label>
+        <input required minLength={10} maxLength={300} {...bind("reason")} />
         <label htmlFor="until">Access needed until (optional)</label>
         <input type="date" {...bind("until")} />
         <button disabled={busy}>Send ticket</button>

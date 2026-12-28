@@ -2,7 +2,11 @@ from datetime import date
 
 import pytest
 
-from northwind_agent.desk.end_dates import check_requested_end, stated_end_dates
+from northwind_agent.desk.end_dates import (
+    check_justification,
+    check_requested_end,
+    stated_end_dates,
+)
 
 TODAY = date(2026, 12, 1)
 
@@ -50,3 +54,16 @@ def test_refuses_a_request_that_loses_the_date(
 )
 def test_allows_requests_that_keep_the_date(ticket: str, end_date: str | None) -> None:
     assert check_requested_end(ticket, end_date, TODAY) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "refused"),
+    [
+        ("I need access until 2027-05-14.", True),
+        ("Access to the SG-Eng-Platform-Dev group", True),
+        ("Joining the platform team for the release", False),
+    ],
+)
+def test_a_justification_must_give_a_reason(text: str, refused: bool) -> None:
+    decision = check_justification(text, "SG-Eng-Platform-Dev")
+    assert (decision is not None) is refused

@@ -533,3 +533,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (part of the owner's request for real sign-in).
 - **Decision:** Authorization code flow with PKCE; the ID token's signature, issuer, audience, expiry and nonce are checked. With sign-in on, the requester and approver come from the session and request bodies cannot name them. People see their own requests and those they approve; IT Services sees all.
 - **Limits:** the default provider is a development stand-in with no passwords and no multi-factor authentication; Entra ID has not been tried; sessions are in memory; the server is HTTP on localhost, so cookies are not marked Secure. This replaces the "no sign-in" limit of ADR-0039 and ADR-0049 only for this flow.
+
+## ADR-0052: A group request needs a reason
+
+- **Date:** 2026-12-28
+- **Status:** Accepted (found in the owner's live run: the justification was only the end-date sentence).
+- **Decision:** In the web service a justification that only restates the group or the date is refused, the form requires a reason, and the approvals page offers buttons only to people who can use them.
+- **Limits:** a word count cannot judge whether a reason is good; any two other words pass. Not measured with a model.

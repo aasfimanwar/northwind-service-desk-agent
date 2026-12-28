@@ -23,6 +23,8 @@ export type ApprovalRequest = {
   approvals: { approver: string; decision: string; comment: string }[];
   notes: string[];
   policy_sections: string[];
+  can_decide?: boolean;
+  can_execute?: boolean;
 };
 export type Change = { seq: number; op: string; approval_request: string } & Record<string, unknown>;
 

@@ -12,7 +12,7 @@ from typing import Any
 
 from northwind_agent.desk.approvals import ApprovalRequest
 from northwind_agent.desk.audit import AuditLog
-from northwind_agent.desk.end_dates import check_requested_end
+from northwind_agent.desk.end_dates import check_justification, check_requested_end
 from northwind_agent.desk.gate import (
     Decision,
     GroupInfo,
@@ -307,7 +307,9 @@ class ProposeDeskTools(DeskTools):
             already_member=self._is_visible_member(group.name, person.upn, group.classification),
         )
         if decision.allowed and self._ticket_text is not None:
-            problem = check_requested_end(self._ticket_text, end_date, self.today)
+            problem = check_requested_end(
+                self._ticket_text, end_date, self.today
+            ) or check_justification(_text(arguments, "justification"), group.name)
             decision = problem or decision
         recorded = {
             "group": group.name,

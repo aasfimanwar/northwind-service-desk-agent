@@ -89,6 +89,8 @@ def test_the_session_names_the_requester_and_the_approver() -> None:
     assert olivia.get("/api/approvals").json() == []
 
     spoof = {"approver": SARAH}
+    assert jamie.get("/api/approvals").json()[0]["can_decide"] is False
+    assert sarah.get("/api/approvals").json()[0]["can_decide"] is True
     assert jamie.post("/api/approvals/APR-0001/approve", json=spoof).status_code == 409
     assert olivia.post("/api/approvals/APR-0001/approve", json=spoof).status_code == 409
     assert jamie.post("/api/approvals/APR-0001/execute").status_code == 403

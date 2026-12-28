@@ -100,13 +100,13 @@ export function ApproverPage({ user }: { user?: string }) {
           ))}
           {r.notes.length > 0 && <p className="muted">Notes: {r.notes.join(" ")}</p>}
           <p className="muted">Policy sections: {r.policy_sections.join(", ")}</p>
-          {r.status === "pending" && (
+          {r.status === "pending" && r.can_decide !== false && (
             <>
               <button onClick={() => act(r.request_id, "approve")}>Approve</button>
               <button className="secondary" onClick={() => act(r.request_id, "reject")}>Reject</button>
             </>
           )}
-          {r.status === "approved" && (
+          {r.status === "approved" && r.can_execute !== false && (
             <button onClick={() => act(r.request_id, "execute")}>Run the approved change</button>
           )}
         </article>

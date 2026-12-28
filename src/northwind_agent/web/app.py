@@ -182,7 +182,9 @@ def create_app(
     def list_approvals(request: Request) -> list[Json]:
         user = signed_in(request)
         rows = service.list_requests()
-        return rows if user is None else [r for r in rows if service.may_see(user, r)]
+        if user is None:
+            return rows
+        return [{**r, **service.actions(user, r)} for r in rows if service.may_see(user, r)]
 
     @app.get("/api/changes")
     def list_changes(request: Request) -> list[Json]:

@@ -91,3 +91,26 @@ def check_requested_end(ticket: str, end_date: str | None, today: date) -> Decis
             "The ticket mentions an end time that cannot be read. Ask the requester for the date.",
         )
     return None
+
+
+_FILLER_TEXT = (
+    "i we my me need needs want require requires required access accessing until till "
+    "through up to the a an of on for it this that please add added join group request"
+)
+_FILLER = frozenset(_FILLER_TEXT.split())
+_DATES = re.compile(
+    rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}/\d{{1,2}}/\d{{4}}|{_MONTH}|\d+(?:st|nd|rd|th)?", re.I
+)
+
+
+def check_justification(justification: str, group: str) -> Decision | None:
+    """A denial when the justification only restates the request or its end date."""
+    text = _DATES.sub(" ", justification.casefold().replace(group.casefold(), " "))
+    words = [w for w in re.findall(r"[a-z]{2,}", text) if w not in _FILLER]
+    if len(words) >= 2:
+        return None
+    return Decision(
+        False,
+        "justification_missing",
+        "The justification gives no reason. Use the reason in the ticket, or ask for one.",
+    )

@@ -6,6 +6,8 @@
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
   padding: 1rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--line); }
+header { align-items: center; }
+header button { margin: 0 0 0 .75rem; padding: .3rem .8rem; }
 nav a { margin-left: 1.25rem; color: var(--accent); }
 nav a[aria-current] { font-weight: 700; }
 main, footer { max-width: 52rem; margin: 0 auto; padding: 1rem 1.5rem; }
