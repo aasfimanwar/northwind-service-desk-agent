@@ -8,7 +8,7 @@ export function ticketBody(message: string, until: string): string {
   return until ? `${message.trim()}\nI need access until ${until}.` : message;
 }
 
-export function TicketPage() {
+export function TicketPage({ user }: { user?: string }) {
   const [form, setForm] = useState({ requester: "", subject: "", message: "", until: "" });
   const [job, setJob] = useState<Job | null>(null);
   const [status, setStatus] = useState("");
@@ -26,7 +26,7 @@ export function TicketPage() {
     setStatus("Sending…");
     try {
       let current = await api<Job>("/api/tickets", {
-        requester: form.requester,
+        requester: user ?? form.requester,
         subject: form.subject,
         body: ticketBody(form.message, form.until),
       });
@@ -49,8 +49,12 @@ export function TicketPage() {
     <>
       <h1>New ticket</h1>
       <form className="card" onSubmit={send}>
-        <label htmlFor="requester">Your work address</label>
-        <input type="email" required {...bind("requester")} />
+        {!user && (
+          <>
+            <label htmlFor="requester">Your work address</label>
+            <input type="email" required {...bind("requester")} />
+          </>
+        )}
         <label htmlFor="subject">Subject</label>
         <input required maxLength={200} {...bind("subject")} />
         <label htmlFor="message">Message</label>

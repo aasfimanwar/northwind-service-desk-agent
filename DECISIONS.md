@@ -526,3 +526,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (part of the owner's request for production-level behaviour).
 - **Decision:** Tickets, results, decisions and executions are appended to a SQLite journal. On start the service replays them through the approval workflow. The workflow audit log is continued after its hash chain is verified.
 - **Limits:** one process only; the journal is not tamper-evident and holds ticket text unredacted; a crash between a write and its journal row loses that row; replaying executions is valid only for the in-memory mock and must not be done against a real directory.
+
+## ADR-0051: Sign-in with OpenID Connect
+
+- **Date:** 2026-12-28
+- **Status:** Accepted (part of the owner's request for real sign-in).
+- **Decision:** Authorization code flow with PKCE; the ID token's signature, issuer, audience, expiry and nonce are checked. With sign-in on, the requester and approver come from the session and request bodies cannot name them. People see their own requests and those they approve; IT Services sees all.
+- **Limits:** the default provider is a development stand-in with no passwords and no multi-factor authentication; Entra ID has not been tried; sessions are in memory; the server is HTTP on localhost, so cookies are not marked Secure. This replaces the "no sign-in" limit of ADR-0039 and ADR-0049 only for this flow.

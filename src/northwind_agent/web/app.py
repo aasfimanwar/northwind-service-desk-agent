@@ -5,11 +5,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from northwind_agent.desk.executor import ExecutionError
 from northwind_agent.desk.workflow import WorkflowError
+from northwind_agent.web.auth import AuthError, OidcAuth
 from northwind_agent.web.service import DeskService
 
 Json = dict[str, Any]
@@ -24,6 +25,8 @@ NOTICE = (
     "Demo with synthetic data. There is no sign-in: the approver address you type stands in for "
     "a signed-in approver. Who may approve is still decided by the approval workflow."
 )
+SIGNED_NOTICE = "Demo with synthetic data. Your identity comes from your sign-in."
+SESSION, STATE = "session", "login_state"
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
@@ -36,13 +39,14 @@ SECURITY_HEADERS = {
 
 
 class TicketIn(BaseModel):
-    requester: str = Field(min_length=3, max_length=200)
+    # ignored when sign-in is on: the session names the requester
+    requester: str = Field(default="", max_length=200)
     subject: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=4000)
 
 
 class DecisionIn(BaseModel):
-    approver: str = Field(min_length=3, max_length=200)
+    approver: str = Field(default="", max_length=200)
     comment: str = Field(default="", max_length=500)
 
 
@@ -51,6 +55,7 @@ def create_app(
     info: Mapping[str, str],
     allowed_hosts: frozenset[str] = ALLOWED_HOSTS,
     dist: Path = DIST,
+    auth: OidcAuth | None = None,
 ) -> FastAPI:
     texts = {name: (STATIC / name).read_text(encoding="utf-8") for name in (*ASSETS, *PAGE_FILES)}
     built: dict[str, str] = {}
@@ -68,6 +73,18 @@ def create_app(
         response: Response
         if host not in allowed_hosts:
             response = JSONResponse(status_code=400, content={"detail": "Unexpected host."})
+        elif request.method == "POST" and request.headers.get("origin") not in (
+            None,
+            f"{request.url.scheme}://{request.headers.get('host')}",
+        ):
+            response = JSONResponse(status_code=403, content={"detail": "Unexpected origin."})
+        elif (
+            auth is not None
+            and request.url.path.startswith("/api/")
+            and request.url.path not in ("/api/info", "/api/me")
+            and auth.user(request.cookies.get(SESSION, "")) is None
+        ):
+            response = JSONResponse(status_code=401, content={"detail": "Sign in first."})
         else:
             response = await call_next(request)
         for key, value in SECURITY_HEADERS.items():
@@ -109,46 +126,92 @@ def create_app(
 
     @app.get("/api/info")
     def get_info() -> Json:
-        return {**info, "notice": NOTICE}
+        return {**info, "notice": NOTICE if auth is None else SIGNED_NOTICE}
+
+    def signed_in(request: Request) -> str | None:
+        return None if auth is None else auth.user(request.cookies.get(SESSION, ""))
+
+    @app.get("/api/me")
+    def me(request: Request) -> Json:
+        return {"auth": auth is not None, "user": signed_in(request)}
+
+    if auth is not None:
+
+        @app.get("/auth/login")
+        def login() -> RedirectResponse:
+            url, state = auth.start()
+            response = RedirectResponse(url, status_code=302)
+            response.set_cookie(STATE, state, max_age=600, httponly=True, samesite="lax")
+            return response
+
+        @app.get("/auth/callback")
+        def callback(request: Request, code: str = "", state: str = "") -> Response:
+            try:
+                session = auth.finish(code, state, request.cookies.get(STATE, ""))
+            except AuthError as exc:
+                return JSONResponse(status_code=401, content={"detail": str(exc)})
+            response = RedirectResponse("/", status_code=302)
+            response.delete_cookie(STATE)
+            response.set_cookie(SESSION, session, httponly=True, samesite="lax")
+            return response
+
+        @app.post("/auth/logout")
+        def logout(request: Request) -> Response:
+            auth.end(request.cookies.get(SESSION, ""))
+            response = JSONResponse({"ok": True})
+            response.delete_cookie(SESSION)
+            return response
 
     @app.post("/api/tickets", status_code=202)
-    def create_ticket(payload: TicketIn) -> Json:
+    def create_ticket(payload: TicketIn, request: Request) -> Json:
+        requester = signed_in(request) or payload.requester
         try:
-            return service.submit_ticket(payload.requester, payload.subject, payload.body)
+            return service.submit_ticket(requester, payload.subject, payload.body)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
     @app.get("/api/tickets/{job_id}")
-    def get_ticket(job_id: str) -> Json:
+    def get_ticket(job_id: str, request: Request) -> Json:
         job = service.get_ticket(job_id)
-        if job is None:
+        user = signed_in(request)
+        if job is None or (user is not None and job["requester"] != user):
             raise HTTPException(status_code=404, detail="There is no such ticket.")
         return job
 
     @app.get("/api/approvals")
-    def list_approvals() -> list[Json]:
-        return service.list_requests()
+    def list_approvals(request: Request) -> list[Json]:
+        user = signed_in(request)
+        rows = service.list_requests()
+        return rows if user is None else [r for r in rows if service.may_see(user, r)]
 
     @app.get("/api/changes")
-    def list_changes() -> list[Json]:
-        return service.changes()
+    def list_changes(request: Request) -> list[Json]:
+        user = signed_in(request)
+        if user is None:
+            return service.changes()
+        seen = {r["request_id"] for r in service.list_requests() if service.may_see(user, r)}
+        return [c for c in service.changes() if c.get("approval_request") in seen]
 
-    def decide(request_id: str, payload: DecisionIn, decision: str) -> Json:
+    def decide(request: Request, request_id: str, payload: DecisionIn, decision: str) -> Json:
+        approver = signed_in(request) or payload.approver
         try:
-            return service.decide(request_id, payload.approver, decision, payload.comment)
+            return service.decide(request_id, approver, decision, payload.comment)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
 
     @app.post("/api/approvals/{request_id}/approve")
-    def approve(request_id: str, payload: DecisionIn) -> Json:
-        return decide(request_id, payload, "approve")
+    def approve(request_id: str, payload: DecisionIn, request: Request) -> Json:
+        return decide(request, request_id, payload, "approve")
 
     @app.post("/api/approvals/{request_id}/reject")
-    def reject(request_id: str, payload: DecisionIn) -> Json:
-        return decide(request_id, payload, "reject")
+    def reject(request_id: str, payload: DecisionIn, request: Request) -> Json:
+        return decide(request, request_id, payload, "reject")
 
     @app.post("/api/approvals/{request_id}/execute")
-    def execute(request_id: str) -> Json:
+    def execute(request_id: str, request: Request) -> Json:
+        user = signed_in(request)
+        if user is not None and not service.may_execute(user, request_id):
+            raise HTTPException(status_code=403, detail="Only an approver or IT can run this.")
         return service.execute(request_id)
 
     return app

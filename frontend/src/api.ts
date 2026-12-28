@@ -1,4 +1,5 @@
 export type Info = { notice: string; mode: string; prompt_version: string; model: string };
+export type Me = { auth: boolean; user: string | null };
 export type Job = {
   id: string;
   status: "queued" | "running" | "done" | "error";

@@ -104,6 +104,8 @@ The web UI is React and TypeScript (`frontend/`). Build it once with `cd fronten
 
 The web service keeps tickets, approvals and changes in SQLite and restores them after a restart (ADR-0050); `--fresh` clears them.
 
+The web UI requires OpenID Connect sign-in (ADR-0051). By default a development provider without passwords runs on the next port; set `OIDC_ISSUER` and `OIDC_CLIENT_ID` to use another provider (Entra ID is expected to work and is untested).
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/). The project is not packaged, so scripts under `tools/` run with `PYTHONPATH=src`.

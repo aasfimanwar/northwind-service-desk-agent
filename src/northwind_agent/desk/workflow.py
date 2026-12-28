@@ -89,6 +89,9 @@ class ApprovalWorkflow:
         record = self._records.get(request_id)
         return record is not None and record.status == "executing"
 
+    def holds(self, upn: str, role: str) -> bool:
+        return self._roles.holds(upn, role)
+
     # ---- lifecycle -------------------------------------------------------------------------
     def submit(self, request: ApprovalRequest) -> None:
         if request.request_id in self._records:

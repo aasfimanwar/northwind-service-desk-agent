@@ -9,7 +9,9 @@ There is no sign-in: the approver address stands in for a signed-in approver.
 """
 
 import argparse
+import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -42,11 +44,23 @@ from northwind_agent.providers import spike
 from northwind_agent.providers.http_cassette import CassetteTransport
 from northwind_agent.providers.timing import TimingTransport
 from northwind_agent.web.app import create_app
+from northwind_agent.web.auth import OidcAuth
+from northwind_agent.web.dev_idp import create_idp
 from northwind_agent.web.journal import Journal
 from northwind_agent.web.service import AgentRunner, DeskService
 
 ROOT = Path(__file__).resolve().parent.parent
 CLOCK = "2026-12-01T09:00:00Z"
+DEV_USERS = tuple(
+    f"{name}@northwind.example"
+    for name in (
+        "emily.walsh",
+        "sarah.whitfield",
+        "jamie.collins",
+        "olivia.grant",
+        "tom.hargreaves",
+    )
+)
 PACE = {"gemini": 5.0, "groq": 20.0}
 
 
@@ -62,6 +76,7 @@ def main() -> int:
     parser.add_argument("--prompt-version", default="v2")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--fresh", action="store_true", help="discard saved tickets and approvals")
+    parser.add_argument("--no-sign-in", action="store_true", help="typed identities, no login")
     args = parser.parse_args()
 
     secrets: list[str] = []
@@ -169,7 +184,20 @@ def main() -> int:
         "prompt_version": args.prompt_version,
         "model": args.model,
     }
-    app = create_app(service, info)
+    auth = None
+    if not args.no_sign_in:
+        redirect = f"http://127.0.0.1:{args.port}/auth/callback"
+        issuer = os.environ.get("OIDC_ISSUER", "")
+        client_id = os.environ.get("OIDC_CLIENT_ID", "northwind-desk")
+        if not issuer:
+            issuer = f"http://127.0.0.1:{args.port + 1}"
+            idp = create_idp(issuer, client_id, redirect, DEV_USERS)
+            server = uvicorn.Server(
+                uvicorn.Config(idp, host="127.0.0.1", port=args.port + 1, log_level="warning")
+            )
+            threading.Thread(target=server.run, daemon=True).start()
+        auth = OidcAuth(issuer=issuer, client_id=client_id, redirect_uri=redirect)
+    app = create_app(service, info, auth=auth)
     print(f"serving on http://127.0.0.1:{args.port} ({info['mode']}); Ctrl+C to stop")
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0

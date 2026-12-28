@@ -304,6 +304,33 @@ class DeskService:
                 "result": result,
             }
 
+    # ---- what a signed-in person may see and do (ADR-0051) ----------------------------------
+    def _is_it(self, user: str) -> bool:
+        status, body = self._graph.get(f"/v1.0/users/{user}")
+        return status == 200 and str(body.get("department")) == "IT Services"
+
+    def _is_approver(self, user: str, row: Json) -> bool:
+        return any(
+            str(a).casefold() == user or (str(a).startswith("role:") and self._holds(user, str(a)))
+            for a in row["approvers"]
+        )
+
+    def _holds(self, user: str, role: str) -> bool:
+        return self._workflow.holds(user, role)
+
+    def may_see(self, user: str, row: Json) -> bool:
+        return (
+            str(row["requested_by"]).casefold() == user
+            or self._is_approver(user, row)
+            or self._is_it(user)
+        )
+
+    def may_execute(self, user: str, request_id: str) -> bool:
+        rows = [r for r in self.list_requests() if r["request_id"] == request_id]
+        if not rows:
+            raise WorkflowError("unknown_request", "There is no such approval request.")
+        return self._is_approver(user, rows[0]) or self._is_it(user)
+
     def changes(self) -> list[Json]:
         with self._state_lock:
             return [dict(entry) for entry in self._changes()]

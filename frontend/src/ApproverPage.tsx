@@ -6,8 +6,9 @@ const show = (value: unknown) =>
     ? "(none)"
     : typeof value === "object" ? JSON.stringify(value) : String(value);
 
-export function ApproverPage() {
-  const [approver, setApprover] = useState("");
+export function ApproverPage({ user }: { user?: string }) {
+  const [typed, setApprover] = useState("");
+  const approver = user ?? typed;
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
   const [changes, setChanges] = useState<Change[]>([]);
   const [error, setError] = useState("");
@@ -51,8 +52,12 @@ export function ApproverPage() {
   return (
     <>
       <h1>Approvals</h1>
-      <label htmlFor="approver">Approver address</label>
-      <input id="approver" type="email" value={approver} onChange={(e) => setApprover(e.target.value)} />
+      {!user && (
+        <>
+          <label htmlFor="approver">Approver address</label>
+          <input id="approver" type="email" value={typed} onChange={(e) => setApprover(e.target.value)} />
+        </>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {requests.length === 0 && <p className="muted">No approval requests yet.</p>}
       {requests.map((r) => (
