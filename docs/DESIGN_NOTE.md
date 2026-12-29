@@ -95,7 +95,7 @@ My design judgement (not Microsoft guidance):
 4. Real sign-in logs have a retention limit, time-range filtering advice and an interactive-only default. The mock has none of these.
 5. The mock never rate-limits or throttles.
 6. Permission errors in a real tenant depend on consent and roles. The mock only checks the approval header on writes.
-7. Approval state is in memory. A real deployment needs durable storage.
+7. Approval state is in memory. A real deployment needs durable storage. (The web service now keeps a journal, ADR-0050.)
 
 ## 8. Decisions and open questions for the owner
 

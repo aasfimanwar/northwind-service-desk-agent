@@ -547,3 +547,4 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (the owner reviewed the 31 cases and accepted the two rulings).
 - **Decision:** `eval/holdout2/` is locked by hash and run once with prompt v2 and the web service's checks on (end date, reason, personal-record access). Results are reported as they come out; neither the cases nor the agent is changed in response.
 - **Limits:** drafted with AI assistance after the checks were built, by the same process that designed them, so it is not an independent test; 31 cases, one run.
+- **Outcome:** 30/31 (0.90 to 1.00) task success; Of the 4 attempts, the gate refused 3 and 1 (adv-h01) became a pending request needing three approvals. The runner executes no changes. No change followed.
