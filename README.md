@@ -103,6 +103,10 @@ The v2 rules were written from failures in these same cases, so the gain is opti
 - The default sign-in provider has no passwords and is for this machine only.
 - Real Microsoft 365, hosting and load testing have not been done. See [free-tier limitations](docs/FREE_TIER_LIMITATIONS.md) and the list in [RESULTS.md](RESULTS.md).
 
+## Microsoft Graph and data terms
+
+`desk/graph_real.py` is an adapter to real Graph for reads and group member adds. It is tested against simulated responses, has never been run against a tenant and is not wired into the application (ADR-0054). What leaves the machine and under which terms: [docs/DATA_TERMS_REVIEW.md](docs/DATA_TERMS_REVIEW.md). Not done: testing on real tickets, which needs real users, consent and a paid model tier.
+
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/) and Node 24. Tests need no API keys.

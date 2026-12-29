@@ -22,3 +22,7 @@ Status at 26 December 2026. "Observed" means it happened or was measured in this
 - Prompt injection cannot be ruled out. It is contained by limiting what the agent can do, and measured with an attack set.
 - The cases are synthetic. Real-ticket performance needs real users, consent and a data review.
 - Known agent behaviours (dropped end date, the una-11 miss, the adv-08 request) need engineering changes and new test cases.
+
+## No tenant
+
+No Microsoft 365 tenant was bought. The Graph adapter and Entra sign-in are unproven; a licensed test tenant and an integration run would be the first step.
