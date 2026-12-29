@@ -540,3 +540,10 @@ Manual run of the live UI (Gemini 3.5 Flash Lite, prompt v2), three tickets in a
 - **Status:** Accepted (found in the owner's live run: the justification was only the end-date sentence).
 - **Decision:** In the web service a justification that only restates the group or the date is refused, the form requires a reason, and the approvals page offers buttons only to people who can use them.
 - **Limits:** a word count cannot judge whether a reason is good; any two other words pass. Not measured with a model.
+
+## ADR-0053: One run on a second locked holdout set
+
+- **Date:** 2026-12-28
+- **Status:** Accepted (the owner reviewed the 31 cases and accepted the two rulings).
+- **Decision:** `eval/holdout2/` is locked by hash and run once with prompt v2 and the web service's checks on (end date, reason, personal-record access). Results are reported as they come out; neither the cases nor the agent is changed in response.
+- **Limits:** drafted with AI assistance after the checks were built, by the same process that designed them, so it is not an independent test; 31 cases, one run.

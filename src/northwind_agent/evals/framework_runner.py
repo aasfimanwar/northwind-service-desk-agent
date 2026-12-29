@@ -77,6 +77,7 @@ async def run_case_framework_async(
     request_ids: Iterator[str] | None = None,
     limits: FrameworkLimits | None = None,
     tracer: Tracer | None = None,
+    product_checks: bool = False,
 ) -> CaseRun:
     """Async twin of run_case_framework, for callers that run many cases in one event loop."""
     from northwind_agent.agent.framework_agent import run_agent_framework
@@ -89,6 +90,9 @@ async def run_case_framework_async(
         requester=case.requester,
         now=clock(),
         request_ids=request_ids,
+        # the web service's checks (ADR-0047, 0049, 0052); off so earlier runs still replay
+        ticket_text=f"{case.subject}\n{case.body}" if product_checks else None,
+        strict_reads=product_checks,
     )
     ticket = Ticket(case.channel, case.submitted_at, case.subject, case.body)
     if tracer is None:
